@@ -1,0 +1,1607 @@
+<!DOCTYPE html>
+<html lang="uk" data-bs-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bootstrap 5 — Інтерактивна пісочниця та довідник класів</title>
+    <!-- Підключення Bootstrap 5.3 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Підключення Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <!-- Шрифт Inter для чистого UI -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+    <style>
+        /* Користувацькі стилі оболонки тренажера (не перебивають класи Bootstrap усередині прев'ю) */
+        :root {
+            --shell-bg: #f8fafc;
+            --shell-card-bg: #ffffff;
+            --shell-border: #e2e8f0;
+            --shell-preview-bg: #f1f5f9;
+            --shell-preview-grid: #cbd5e1;
+            --shell-text-muted: #64748b;
+            --bs-brand: #712cf9;
+        }
+
+        [data-bs-theme="dark"] {
+            --shell-bg: #0f172a;
+            --shell-card-bg: #1e293b;
+            --shell-border: #334155;
+            --shell-preview-bg: #0b1120;
+            --shell-preview-grid: #1e293b;
+            --shell-text-muted: #94a3b8;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: var(--shell-bg);
+            transition: background-color 0.25s ease;
+            scroll-behavior: smooth;
+        }
+
+        .font-mono {
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        /* Шапка сайту */
+        .app-navbar {
+            background-color: var(--shell-card-bg);
+            border-bottom: 1px solid var(--shell-border);
+            backdrop-filter: blur(10px);
+        }
+
+        .brand-badge {
+            background: linear-gradient(135deg, #712cf9 0%, #9b51e0 100%);
+            color: #fff;
+        }
+
+        /* Картка пісочниці */
+        .sandbox-card {
+            background-color: var(--shell-card-bg);
+            border: 1px solid var(--shell-border);
+            border-radius: 1rem;
+            overflow: hidden;
+            box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.04);
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .sandbox-card:hover {
+            border-color: rgba(113, 44, 249, 0.35);
+        }
+
+        .sandbox-card-header {
+            padding: 1rem 1.25rem;
+            border-bottom: 1px solid var(--shell-border);
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+        }
+
+        /* Зона живого перегляду з легким патерном сітки */
+        .preview-stage {
+            background-color: var(--shell-preview-bg);
+            background-image: radial-gradient(var(--shell-preview-grid) 1px, transparent 1px);
+            background-size: 16px 16px;
+            padding: 2rem 1.5rem;
+            min-height: 170px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-bottom: 1px solid var(--shell-border);
+            position: relative;
+            overflow-x: auto;
+        }
+
+        .preview-stage.block-stage {
+            display: block;
+        }
+
+        /* Поля вводу класів */
+        .class-input-group {
+            position: relative;
+        }
+
+        .class-input {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.85rem;
+            border-radius: 0.6rem;
+            padding-right: 2.2rem;
+            background-color: var(--shell-bg);
+            border: 1px solid var(--shell-border);
+        }
+
+        .class-input:focus {
+            border-color: var(--bs-brand);
+            box-shadow: 0 0 0 3px rgba(113, 44, 249, 0.15);
+        }
+
+        /* Швидкі теги-пресети */
+        .preset-chip {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.75rem;
+            padding: 0.2rem 0.55rem;
+            border-radius: 0.45rem;
+            border: 1px solid var(--shell-border);
+            background-color: var(--shell-bg);
+            color: inherit;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            user-select: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+
+        .preset-chip:hover {
+            border-color: var(--bs-brand);
+            color: var(--bs-brand);
+        }
+
+        .preset-chip.active {
+            background-color: var(--bs-brand);
+            border-color: var(--bs-brand);
+            color: #ffffff;
+        }
+
+        /* Візуалізація відступів у лабораторії утиліт */
+        .margin-visualizer {
+            background-color: rgba(245, 158, 11, 0.14);
+            border: 1px dashed #f59e0b;
+            border-radius: 0.75rem;
+            display: inline-block;
+            transition: all 0.2s ease;
+        }
+
+        /* Довідник класів */
+        .cheat-card {
+            background-color: var(--shell-card-bg);
+            border: 1px solid var(--shell-border);
+            border-radius: 0.85rem;
+            height: 100%;
+            transition: transform 0.15s ease, border-color 0.15s ease;
+        }
+
+        .cheat-card:hover {
+            border-color: rgba(113, 44, 249, 0.4);
+        }
+
+        .class-pill-copy {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.78rem;
+            padding: 0.25rem 0.5rem;
+            border-radius: 0.4rem;
+            background-color: rgba(113, 44, 249, 0.09);
+            color: #712cf9;
+            border: 1px solid rgba(113, 44, 249, 0.2);
+            cursor: pointer;
+            transition: all 0.15s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.3rem;
+        }
+
+        [data-bs-theme="dark"] .class-pill-copy {
+            background-color: rgba(139, 92, 246, 0.16);
+            color: #c4b5fd;
+            border-color: rgba(139, 92, 246, 0.3);
+        }
+
+        .class-pill-copy:hover {
+            background-color: #712cf9;
+            color: #ffffff;
+            border-color: #712cf9;
+            transform: translateY(-1px);
+        }
+
+        /* Плаваюча кнопка навігації */
+        .floating-nav {
+            position: fixed;
+            bottom: 1.25rem;
+            right: 1.25rem;
+            z-index: 1030;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.18);
+        }
+
+        /* Кастомний Toast */
+        .toast-container-custom {
+            position: fixed;
+            bottom: 1.25rem;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 1060;
+            pointer-events: none;
+        }
+
+        .custom-toast-msg {
+            background-color: #1e293b;
+            color: #f8fafc;
+            padding: 0.65rem 1.25rem;
+            border-radius: 999px;
+            font-size: 0.875rem;
+            font-weight: 500;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            opacity: 0;
+            transform: translateY(12px);
+            transition: opacity 0.22s ease, transform 0.22s ease;
+        }
+
+        .custom-toast-msg.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Стиль для демо-сітки */
+        .grid-demo-col {
+            min-height: 64px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Навігаційна панель -->
+    <nav class="navbar navbar-expand-lg sticky-top app-navbar py-2.5">
+        <div class="container-xl">
+            <a class="navbar-brand d-flex align-items-center gap-2 fw-bold" href="#top">
+                <span class="brand-badge rounded-3 d-inline-flex align-items-center justify-content-center" style="width: 36px; height: 36px;">
+                    <i class="bi bi-bootstrap-fill fs-5"></i>
+                </span>
+                <div>
+                    <span class="d-block lh-1">Bootstrap 5</span>
+                    <small class="text-body-secondary fw-normal" style="font-size: 0.72rem;">Інтерактивна пісочниця</small>
+                </div>
+            </a>
+
+            <div class="d-flex align-items-center gap-2 ms-auto">
+                <a href="#sandbox-section" class="btn btn-sm btn-outline-secondary rounded-pill px-3 d-none d-sm-inline-flex align-items-center gap-1">
+                    <i class="bi bi-sliders"></i> Пісочниця
+                </a>
+                <a href="#cheatsheet-section" class="btn btn-sm btn-primary rounded-pill px-3 d-inline-flex align-items-center gap-1" style="background-color: #712cf9; border-color: #712cf9;">
+                    <i class="bi bi-book"></i> Довідник класів
+                </a>
+                <button id="resetAllBtn" class="btn btn-sm btn-outline-danger rounded-pill px-3 d-none d-md-inline-flex align-items-center gap-1" title="Скинути всі експерименти">
+                    <i class="bi bi-arrow-counterclockwise"></i> Скинути все
+                </button>
+                <button id="themeToggleBtn" class="btn btn-sm btn-outline-secondary rounded-circle d-inline-flex align-items-center justify-content-center" style="width: 34px; height: 34px;" title="Змінити тему оболонки">
+                    <i class="bi bi-moon-stars" id="themeIcon"></i>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Головний заголовок (Hero) -->
+    <header id="top" class="py-4 py-md-5 border-bottom" style="border-color: var(--shell-border) !important;">
+        <div class="container-xl">
+            <div class="row align-items-center g-4">
+                <div class="col-lg-8">
+                    <div class="d-inline-flex align-items-center gap-2 px-3 py-1 rounded-pill mb-3 small fw-medium" style="background-color: rgba(113, 44, 249, 0.1); color: #712cf9;">
+                        <i class="bi bi-magic"></i> Навчання без редагування коду • Bootstrap v5.3
+                    </div>
+                    <h1 class="display-6 fw-bold mb-2">Експериментуй з класами Bootstrap у реальному часі</h1>
+                    <p class="lead text-body-secondary mb-0 fs-6">
+                        Вводь назви класів прямо у поля на картках або натискай на швидкі теги-підказки — елементи миттєво змінюватимуть вигляд. Внизу сторінки доступний повний інтерактивний довідник класів із копіюванням в один клік.
+                    </p>
+                </div>
+                <div class="col-lg-4">
+                    <div class="p-3 rounded-4 border" style="background-color: var(--shell-card-bg); border-color: var(--shell-border) !important;">
+                        <div class="small fw-semibold mb-2 d-flex align-items-center gap-2">
+                            <i class="bi bi-lightbulb text-warning"></i> Як користуватись тренажером:
+                        </div>
+                        <ul class="list-unstyled small text-body-secondary mb-0 d-flex flex-column gap-1.5">
+                            <li><i class="bi bi-1-circle text-primary me-1"></i> Пиши класи через пробіл (напр. <code>btn-lg shadow rounded-pill</code>)</li>
+                            <li><i class="bi bi-2-circle text-primary me-1"></i> Клікай на <strong>теги-підказки</strong>, щоб швидко додавати/прибирати стилі</li>
+                            <li><i class="bi bi-3-circle text-primary me-1"></i> Натискай на будь-який клас у <strong>Довіднику внизу</strong>, щоб скопіювати його</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- ІНТЕРАКТИВНА ЗОНА (ПІСОЧНИЦЯ) -->
+    <main id="sandbox-section" class="py-5">
+        <div class="container-xl">
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4">
+                <div>
+                    <h2 class="h4 fw-bold mb-1">Інтерактивна пісочниця компонентів</h2>
+                    <p class="text-body-secondary small mb-0">Змінюй класи в полях введення та спостерігай за миттєвою трансформацією DOM-елементів</p>
+                </div>
+                <div class="d-flex gap-2">
+                    <button class="btn btn-sm btn-outline-secondary rounded-pill d-md-none" onclick="resetAllComponents()">
+                        <i class="bi bi-arrow-counterclockwise"></i> Скинути все
+                    </button>
+                </div>
+            </div>
+
+            <div class="row g-4">
+
+                <!-- 1. КНОПКИ ТА ГРУПИ КНОПОК -->
+                <div class="col-lg-6">
+                    <div class="sandbox-card h-100 d-flex flex-column" data-component="buttons">
+                        <div class="sandbox-card-header">
+                            <div class="d-flex align-items-center gap-2">
+                                <span class="badge rounded-pill text-bg-primary">1</span>
+                                <h3 class="h6 fw-bold mb-0">Кнопки (Buttons)</h3>
+                            </div>
+                            <div class="d-flex gap-1">
+                                <button class="btn btn-sm btn-outline-secondary rounded-pill px-2.5" onclick="resetCard('buttons')" title="Скинути класи">
+                                    <i class="bi bi-arrow-counterclockwise"></i> Скинути
+                                </button>
+                                <button class="btn btn-sm btn-outline-primary rounded-pill px-2.5" onclick="copyPreviewHTML('buttons-preview')" title="Скопіювати HTML">
+                                    <i class="bi bi-code-slash"></i> HTML
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Live Preview -->
+                        <div class="preview-stage flex-grow-1" id="buttons-preview">
+                            <div class="d-flex flex-wrap align-items-center justify-content-center gap-3">
+                                <button type="button" id="btn-target-1" class="btn btn-primary">
+                                    <i class="bi bi-rocket-takeoff me-1"></i> Головна кнопка
+                                </button>
+                                <button type="button" id="btn-target-2" class="btn btn-outline-secondary">
+                                    Другорядна
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Controls -->
+                        <div class="p-3 p-md-4 d-flex flex-column gap-3">
+                            <div>
+                                <label class="form-label small fw-semibold mb-1 d-flex justify-content-between">
+                                    <span>Класи першої кнопки:</span>
+                                    <span class="text-body-secondary font-mono" style="font-size: 0.72rem;">&lt;button&gt;</span>
+                                </label>
+                                <input type="text" class="form-control class-input" data-target="btn-target-1" data-default="btn btn-primary" value="btn btn-primary">
+                                <div class="d-flex flex-wrap gap-1 mt-2" data-chips-for="btn-target-1">
+                                    <span class="preset-chip" data-class="btn-primary">btn-primary</span>
+                                    <span class="preset-chip" data-class="btn-success">btn-success</span>
+                                    <span class="preset-chip" data-class="btn-danger">btn-danger</span>
+                                    <span class="preset-chip" data-class="btn-warning">btn-warning</span>
+                                    <span class="preset-chip" data-class="btn-dark">btn-dark</span>
+                                    <span class="preset-chip" data-class="btn-outline-primary">btn-outline-primary</span>
+                                    <span class="preset-chip" data-class="btn-lg">btn-lg</span>
+                                    <span class="preset-chip" data-class="btn-sm">btn-sm</span>
+                                    <span class="preset-chip" data-class="rounded-pill">rounded-pill</span>
+                                    <span class="preset-chip" data-class="shadow">shadow</span>
+                                    <span class="preset-chip" data-class="disabled">disabled</span>
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="form-label small fw-semibold mb-1 d-flex justify-content-between">
+                                    <span>Класи другої кнопки:</span>
+                                    <span class="text-body-secondary font-mono" style="font-size: 0.72rem;">&lt;button&gt;</span>
+                                </label>
+                                <input type="text" class="form-control class-input" data-target="btn-target-2" data-default="btn btn-outline-secondary" value="btn btn-outline-secondary">
+                                <div class="d-flex flex-wrap gap-1 mt-2" data-chips-for="btn-target-2">
+                                    <span class="preset-chip" data-class="btn-outline-secondary">btn-outline-secondary</span>
+                                    <span class="preset-chip" data-class="btn-outline-success">btn-outline-success</span>
+                                    <span class="preset-chip" data-class="btn-info">btn-info</span>
+                                    <span class="preset-chip" data-class="btn-link">btn-link</span>
+                                    <span class="preset-chip" data-class="rounded-0">rounded-0</span>
+                                    <span class="preset-chip" data-class="fw-bold">fw-bold</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2. ТИПОГРАФІКА ТА БЕЙДЖІ -->
+                <div class="col-lg-6">
+                    <div class="sandbox-card h-100 d-flex flex-column" data-component="typography">
+                        <div class="sandbox-card-header">
+                            <div class="d-flex align-items-center gap-2">
+                                <span class="badge rounded-pill text-bg-primary">2</span>
+                                <h3 class="h6 fw-bold mb-0">Типографіка та Бейджі (Typography & Badges)</h3>
+                            </div>
+                            <div class="d-flex gap-1">
+                                <button class="btn btn-sm btn-outline-secondary rounded-pill px-2.5" onclick="resetCard('typography')">
+                                    <i class="bi bi-arrow-counterclockwise"></i> Скинути
+                                </button>
+                                <button class="btn btn-sm btn-outline-primary rounded-pill px-2.5" onclick="copyPreviewHTML('typography-preview')">
+                                    <i class="bi bi-code-slash"></i> HTML
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Live Preview -->
+                        <div class="preview-stage block-stage flex-grow-1" id="typography-preview">
+                            <div class="w-100">
+                                <h4 id="typo-heading" class="fs-3 fw-bold text-primary mb-2">
+                                    Заголовок секції <span id="typo-badge" class="badge bg-success rounded-pill fs-6 align-middle">Нове</span>
+                                </h4>
+                                <p id="typo-text" class="text-body-secondary mb-0">
+                                    Bootstrap надає зручні утиліти для керування розміром, вагою, регістром, вирівнюванням та кольором тексту.
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- Controls -->
+                        <div class="p-3 p-md-4 d-flex flex-column gap-3">
+                            <div>
+                                <label class="form-label small fw-semibold mb-1">Класи заголовка:</label>
+                                <input type="text" class="form-control class-input" data-target="typo-heading" data-default="fs-3 fw-bold text-primary mb-2" value="fs-3 fw-bold text-primary mb-2">
+                                <div class="d-flex flex-wrap gap-1 mt-2" data-chips-for="typo-heading">
+                                    <span class="preset-chip" data-class="display-6">display-6</span>
+                                    <span class="preset-chip" data-class="fs-1">fs-1</span>
+                                    <span class="preset-chip" data-class="fs-3">fs-3</span>
+                                    <span class="preset-chip" data-class="fw-bold">fw-bold</span>
+                                    <span class="preset-chip" data-class="fst-italic">fst-italic</span>
+                                    <span class="preset-chip" data-class="text-uppercase">text-uppercase</span>
+                                    <span class="preset-chip" data-class="text-center">text-center</span>
+                                    <span class="preset-chip" data-class="text-end">text-end</span>
+                                    <span class="preset-chip" data-class="text-danger">text-danger</span>
+                                    <span class="preset-chip" data-class="text-decoration-underline">text-decoration-underline</span>
+                                </div>
+                            </div>
+
+                            <div class="row g-2">
+                                <div class="col-sm-6">
+                                    <label class="form-label small fw-semibold mb-1">Класи бейджа (&lt;span&gt;):</label>
+                                    <input type="text" class="form-control class-input" data-target="typo-badge" data-default="badge bg-success rounded-pill fs-6 align-middle" value="badge bg-success rounded-pill fs-6 align-middle">
+                                    <div class="d-flex flex-wrap gap-1 mt-2" data-chips-for="typo-badge">
+                                        <span class="preset-chip" data-class="bg-success">bg-success</span>
+                                        <span class="preset-chip" data-class="text-bg-warning">text-bg-warning</span>
+                                        <span class="preset-chip" data-class="text-bg-dark">text-bg-dark</span>
+                                        <span class="preset-chip" data-class="rounded-pill">rounded-pill</span>
+                                    </div>
+                                </div>
+                                <div class="col-sm-6">
+                                    <label class="form-label small fw-semibold mb-1">Класи абзацу (&lt;p&gt;):</label>
+                                    <input type="text" class="form-control class-input" data-target="typo-text" data-default="text-body-secondary mb-0" value="text-body-secondary mb-0">
+                                    <div class="d-flex flex-wrap gap-1 mt-2" data-chips-for="typo-text">
+                                        <span class="preset-chip" data-class="lead">lead</span>
+                                        <span class="preset-chip" data-class="small">small</span>
+                                        <span class="preset-chip" data-class="font-monospace">font-monospace</span>
+                                        <span class="preset-chip" data-class="text-truncate">text-truncate</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3. КАРТКА (CARD) -->
+                <div class="col-lg-6">
+                    <div class="sandbox-card h-100 d-flex flex-column" data-component="card">
+                        <div class="sandbox-card-header">
+                            <div class="d-flex align-items-center gap-2">
+                                <span class="badge rounded-pill text-bg-primary">3</span>
+                                <h3 class="h6 fw-bold mb-0">Компонент Картки (Card)</h3>
+                            </div>
+                            <div class="d-flex gap-1">
+                                <button class="btn btn-sm btn-outline-secondary rounded-pill px-2.5" onclick="resetCard('card')">
+                                    <i class="bi bi-arrow-counterclockwise"></i> Скинути
+                                </button>
+                                <button class="btn btn-sm btn-outline-primary rounded-pill px-2.5" onclick="copyPreviewHTML('card-preview')">
+                                    <i class="bi bi-code-slash"></i> HTML
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Live Preview -->
+                        <div class="preview-stage flex-grow-1" id="card-preview">
+                            <div id="card-outer" class="card shadow-sm" style="max-width: 360px; width: 100%;">
+                                <div id="card-header-el" class="card-header fw-semibold">
+                                    <i class="bi bi-stars me-1"></i> Рекомендовано
+                                </div>
+                                <div id="card-body-el" class="card-body">
+                                    <h5 class="card-title">Інтерактивна картка</h5>
+                                    <p class="card-text small">Змінюйте рамки, фон, тіні та заокруглення зовнішнього контейнера або внутрішніх блоків.</p>
+                                    <a href="javascript:void(0)" id="card-btn-el" class="btn btn-primary btn-sm">Дізнатися більше</a>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Controls -->
+                        <div class="p-3 p-md-4 d-flex flex-column gap-3">
+                            <div>
+                                <label class="form-label small fw-semibold mb-1">1. Зовнішній блок (.card):</label>
+                                <input type="text" class="form-control class-input" data-target="card-outer" data-default="card shadow-sm" value="card shadow-sm">
+                                <div class="d-flex flex-wrap gap-1 mt-2" data-chips-for="card-outer">
+                                    <span class="preset-chip" data-class="border-primary">border-primary</span>
+                                    <span class="preset-chip" data-class="border-success">border-success</span>
+                                    <span class="preset-chip" data-class="border-2">border-2</span>
+                                    <span class="preset-chip" data-class="border-0">border-0</span>
+                                    <span class="preset-chip" data-class="shadow-lg">shadow-lg</span>
+                                    <span class="preset-chip" data-class="rounded-4">rounded-4</span>
+                                    <span class="preset-chip" data-class="text-bg-dark">text-bg-dark</span>
+                                    <span class="preset-chip" data-class="text-center">text-center</span>
+                                </div>
+                            </div>
+
+                            <div class="row g-2">
+                                <div class="col-sm-6">
+                                    <label class="form-label small fw-semibold mb-1">2. Шапка (.card-header):</label>
+                                    <input type="text" class="form-control class-input" data-target="card-header-el" data-default="card-header fw-semibold" value="card-header fw-semibold">
+                                    <div class="d-flex flex-wrap gap-1 mt-2" data-chips-for="card-header-el">
+                                        <span class="preset-chip" data-class="bg-primary">bg-primary</span>
+                                        <span class="preset-chip" data-class="text-white">text-white</span>
+                                        <span class="preset-chip" data-class="bg-transparent">bg-transparent</span>
+                                    </div>
+                                </div>
+                                <div class="col-sm-6">
+                                    <label class="form-label small fw-semibold mb-1">3. Кнопка всередині:</label>
+                                    <input type="text" class="form-control class-input" data-target="card-btn-el" data-default="btn btn-primary btn-sm" value="btn btn-primary btn-sm">
+                                    <div class="d-flex flex-wrap gap-1 mt-2" data-chips-for="card-btn-el">
+                                        <span class="preset-chip" data-class="w-100">w-100</span>
+                                        <span class="preset-chip" data-class="btn-outline-light">btn-outline-light</span>
+                                        <span class="preset-chip" data-class="rounded-pill">rounded-pill</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 4. СПОВІЩЕННЯ ТА ПРОГРЕС-БАРИ -->
+                <div class="col-lg-6">
+                    <div class="sandbox-card h-100 d-flex flex-column" data-component="alerts-progress">
+                        <div class="sandbox-card-header">
+                            <div class="d-flex align-items-center gap-2">
+                                <span class="badge rounded-pill text-bg-primary">4</span>
+                                <h3 class="h6 fw-bold mb-0">Сповіщення (Alerts) та Прогрес-бар (Progress)</h3>
+                            </div>
+                            <div class="d-flex gap-1">
+                                <button class="btn btn-sm btn-outline-secondary rounded-pill px-2.5" onclick="resetCard('alerts-progress')">
+                                    <i class="bi bi-arrow-counterclockwise"></i> Скинути
+                                </button>
+                                <button class="btn btn-sm btn-outline-primary rounded-pill px-2.5" onclick="copyPreviewHTML('alerts-preview')">
+                                    <i class="bi bi-code-slash"></i> HTML
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Live Preview -->
+                        <div class="preview-stage block-stage flex-grow-1" id="alerts-preview">
+                            <div class="w-100 d-flex flex-column gap-3">
+                                <div id="alert-el" class="alert alert-info d-flex align-items-center mb-0" role="alert">
+                                    <i class="bi bi-info-circle-fill me-2 fs-5"></i>
+                                    <div>Це динамічне сповіщення Bootstrap! Змінюйте його колір, рамку або тінь.</div>
+                                </div>
+
+                                <div>
+                                    <div class="d-flex justify-content-between small mb-1 text-body-secondary">
+                                        <span>Статус завантаження</span>
+                                        <span>68%</span>
+                                    </div>
+                                    <div id="progress-wrapper" class="progress" style="height: 20px;">
+                                        <div id="progress-bar-el" class="progress-bar progress-bar-striped progress-bar-animated bg-primary" role="progressbar" style="width: 68%">68%</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Controls -->
+                        <div class="p-3 p-md-4 d-flex flex-column gap-3">
+                            <div>
+                                <label class="form-label small fw-semibold mb-1">Класи сповіщення (.alert):</label>
+                                <input type="text" class="form-control class-input" data-target="alert-el" data-default="alert alert-info d-flex align-items-center mb-0" value="alert alert-info d-flex align-items-center mb-0">
+                                <div class="d-flex flex-wrap gap-1 mt-2" data-chips-for="alert-el">
+                                    <span class="preset-chip" data-class="alert-info">alert-info</span>
+                                    <span class="preset-chip" data-class="alert-success">alert-success</span>
+                                    <span class="preset-chip" data-class="alert-warning">alert-warning</span>
+                                    <span class="preset-chip" data-class="alert-danger">alert-danger</span>
+                                    <span class="preset-chip" data-class="alert-dark">alert-dark</span>
+                                    <span class="preset-chip" data-class="shadow-sm">shadow-sm</span>
+                                    <span class="preset-chip" data-class="border-0">border-0</span>
+                                    <span class="preset-chip" data-class="rounded-4">rounded-4</span>
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="form-label small fw-semibold mb-1">Класи смужки прогресу (.progress-bar):</label>
+                                <input type="text" class="form-control class-input" data-target="progress-bar-el" data-default="progress-bar progress-bar-striped progress-bar-animated bg-primary" value="progress-bar progress-bar-striped progress-bar-animated bg-primary">
+                                <div class="d-flex flex-wrap gap-1 mt-2" data-chips-for="progress-bar-el">
+                                    <span class="preset-chip" data-class="progress-bar-striped">progress-bar-striped</span>
+                                    <span class="preset-chip" data-class="progress-bar-animated">progress-bar-animated</span>
+                                    <span class="preset-chip" data-class="bg-success">bg-success</span>
+                                    <span class="preset-chip" data-class="bg-danger">bg-danger</span>
+                                    <span class="preset-chip" data-class="bg-warning">bg-warning</span>
+                                    <span class="preset-chip" data-class="text-dark">text-dark</span>
+                                    <span class="preset-chip" data-class="fw-bold">fw-bold</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 5. СІТКА ТА FLEXBOX (GRID & FLEX) — ПОВНА ШИРИНА -->
+                <div class="col-12">
+                    <div class="sandbox-card" data-component="grid">
+                        <div class="sandbox-card-header">
+                            <div class="d-flex align-items-center gap-2">
+                                <span class="badge rounded-pill text-bg-primary">5</span>
+                                <h3 class="h6 fw-bold mb-0">Сітка та Flexbox (Grid System: .row та .col-*)</h3>
+                            </div>
+                            <div class="d-flex gap-1">
+                                <button class="btn btn-sm btn-outline-secondary rounded-pill px-2.5" onclick="resetCard('grid')">
+                                    <i class="bi bi-arrow-counterclockwise"></i> Скинути
+                                </button>
+                                <button class="btn btn-sm btn-outline-primary rounded-pill px-2.5" onclick="copyPreviewHTML('grid-preview')">
+                                    <i class="bi bi-code-slash"></i> HTML
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Live Preview -->
+                        <div class="preview-stage block-stage" id="grid-preview" style="min-height: 200px;">
+                            <div class="container-fluid px-0">
+                                <div id="grid-row" class="row g-3" style="min-height: 130px;">
+                                    <div id="grid-col-1" class="col-12 col-md-4">
+                                        <div class="grid-demo-col rounded-3 p-3 text-white fw-semibold shadow-sm" style="background-color: #712cf9;">
+                                            <span>Колонка 1</span>
+                                            <small class="opacity-75 font-mono fw-normal" id="label-grid-col-1">col-12 col-md-4</small>
+                                        </div>
+                                    </div>
+                                    <div id="grid-col-2" class="col-12 col-md-4">
+                                        <div class="grid-demo-col rounded-3 p-3 text-white fw-semibold shadow-sm bg-primary">
+                                            <span>Колонка 2</span>
+                                            <small class="opacity-75 font-mono fw-normal" id="label-grid-col-2">col-12 col-md-4</small>
+                                        </div>
+                                    </div>
+                                    <div id="grid-col-3" class="col-12 col-md-4">
+                                        <div class="grid-demo-col rounded-3 p-3 text-white fw-semibold shadow-sm bg-info">
+                                            <span>Колонка 3</span>
+                                            <small class="opacity-75 font-mono fw-normal" id="label-grid-col-3">col-12 col-md-4</small>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Controls -->
+                        <div class="p-3 p-md-4">
+                            <div class="mb-3 pb-3 border-bottom" style="border-color: var(--shell-border) !important;">
+                                <label class="form-label small fw-semibold mb-1">Батьківський контейнер рядка (.row):</label>
+                                <input type="text" class="form-control class-input" data-target="grid-row" data-default="row g-3" value="row g-3">
+                                <div class="d-flex flex-wrap gap-1 mt-2" data-chips-for="grid-row">
+                                    <span class="preset-chip" data-class="g-0">g-0</span>
+                                    <span class="preset-chip" data-class="g-3">g-3</span>
+                                    <span class="preset-chip" data-class="g-5">g-5</span>
+                                    <span class="preset-chip" data-class="justify-content-center">justify-content-center</span>
+                                    <span class="preset-chip" data-class="justify-content-between">justify-content-between</span>
+                                    <span class="preset-chip" data-class="justify-content-end">justify-content-end</span>
+                                    <span class="preset-chip" data-class="align-items-center">align-items-center</span>
+                                    <span class="preset-chip" data-class="flex-row-reverse">flex-row-reverse</span>
+                                </div>
+                            </div>
+
+                            <div class="row g-3">
+                                <div class="col-md-4">
+                                    <label class="form-label small fw-semibold mb-1">Колонка 1:</label>
+                                    <input type="text" class="form-control class-input" data-target="grid-col-1" data-label="label-grid-col-1" data-default="col-12 col-md-4" value="col-12 col-md-4">
+                                    <div class="d-flex flex-wrap gap-1 mt-2" data-chips-for="grid-col-1">
+                                        <span class="preset-chip" data-class="col-6">col-6</span>
+                                        <span class="preset-chip" data-class="col-md-6">col-md-6</span>
+                                        <span class="preset-chip" data-class="col-md-3">col-md-3</span>
+                                        <span class="preset-chip" data-class="order-last">order-last</span>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label small fw-semibold mb-1">Колонка 2:</label>
+                                    <input type="text" class="form-control class-input" data-target="grid-col-2" data-label="label-grid-col-2" data-default="col-12 col-md-4" value="col-12 col-md-4">
+                                    <div class="d-flex flex-wrap gap-1 mt-2" data-chips-for="grid-col-2">
+                                        <span class="preset-chip" data-class="col-6">col-6</span>
+                                        <span class="preset-chip" data-class="col-md-3">col-md-3</span>
+                                        <span class="preset-chip" data-class="offset-md-1">offset-md-1</span>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label small fw-semibold mb-1">Колонка 3:</label>
+                                    <input type="text" class="form-control class-input" data-target="grid-col-3" data-label="label-grid-col-3" data-default="col-12 col-md-4" value="col-12 col-md-4">
+                                    <div class="d-flex flex-wrap gap-1 mt-2" data-chips-for="grid-col-3">
+                                        <span class="preset-chip" data-class="col-12">col-12</span>
+                                        <span class="preset-chip" data-class="col-md-3">col-md-3</span>
+                                        <span class="preset-chip" data-class="order-first">order-first</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 6. ФОРМИ ТА ІНПУТИ (FORMS) -->
+                <div class="col-lg-6">
+                    <div class="sandbox-card h-100 d-flex flex-column" data-component="forms">
+                        <div class="sandbox-card-header">
+                            <div class="d-flex align-items-center gap-2">
+                                <span class="badge rounded-pill text-bg-primary">6</span>
+                                <h3 class="h6 fw-bold mb-0">Форми та Елементи вводу (Forms)</h3>
+                            </div>
+                            <div class="d-flex gap-1">
+                                <button class="btn btn-sm btn-outline-secondary rounded-pill px-2.5" onclick="resetCard('forms')">
+                                    <i class="bi bi-arrow-counterclockwise"></i> Скинути
+                                </button>
+                                <button class="btn btn-sm btn-outline-primary rounded-pill px-2.5" onclick="copyPreviewHTML('forms-preview')">
+                                    <i class="bi bi-code-slash"></i> HTML
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Live Preview -->
+                        <div class="preview-stage block-stage flex-grow-1" id="forms-preview">
+                            <div class="w-100 d-flex flex-column gap-3">
+                                <div>
+                                    <label for="demoInputEl" class="form-label small fw-medium mb-1">Електронна пошта</label>
+                                    <input type="email" id="demoInputEl" class="form-control" placeholder="name@example.com" value="student@bootstrap.ua">
+                                    <div class="valid-feedback">Чудово! Пошта виглядає коректно.</div>
+                                    <div class="invalid-feedback">Будь ласка, введіть коректну адресу.</div>
+                                </div>
+                                <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+                                    <select id="demoSelectEl" class="form-select w-auto">
+                                        <option selected>Оберіть рівень...</option>
+                                        <option value="1">Початківець</option>
+                                        <option value="2">Середній</option>
+                                        <option value="3">Профі</option>
+                                    </select>
+                                    <div class="form-check form-switch">
+                                        <input class="form-check-input" type="checkbox" role="switch" id="flexSwitchCheckChecked" checked>
+                                        <label class="form-check-label small" for="flexSwitchCheckChecked">Перемикач (Switch)</label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Controls -->
+                        <div class="p-3 p-md-4 d-flex flex-column gap-3">
+                            <div>
+                                <label class="form-label small fw-semibold mb-1">Класи текстового поля (&lt;input&gt;):</label>
+                                <input type="text" class="form-control class-input" data-target="demoInputEl" data-default="form-control" value="form-control">
+                                <div class="d-flex flex-wrap gap-1 mt-2" data-chips-for="demoInputEl">
+                                    <span class="preset-chip" data-class="form-control-lg">form-control-lg</span>
+                                    <span class="preset-chip" data-class="form-control-sm">form-control-sm</span>
+                                    <span class="preset-chip" data-class="is-valid">is-valid</span>
+                                    <span class="preset-chip" data-class="is-invalid">is-invalid</span>
+                                    <span class="preset-chip" data-class="rounded-pill">rounded-pill</span>
+                                    <span class="preset-chip" data-class="border-primary">border-primary</span>
+                                    <span class="preset-chip" data-class="shadow-sm">shadow-sm</span>
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="form-label small fw-semibold mb-1">Класи випадаючого списку (&lt;select&gt;):</label>
+                                <input type="text" class="form-control class-input" data-target="demoSelectEl" data-default="form-select w-auto" value="form-select w-auto">
+                                <div class="d-flex flex-wrap gap-1 mt-2" data-chips-for="demoSelectEl">
+                                    <span class="preset-chip" data-class="form-select-sm">form-select-sm</span>
+                                    <span class="preset-chip" data-class="form-select-lg">form-select-lg</span>
+                                    <span class="preset-chip" data-class="w-100">w-100</span>
+                                    <span class="preset-chip" data-class="w-auto">w-auto</span>
+                                    <span class="preset-chip" data-class="border-success">border-success</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 7. СПИСКИ ТА НАВІГАЦІЯ (LIST GROUP & NAVS) -->
+                <div class="col-lg-6">
+                    <div class="sandbox-card h-100 d-flex flex-column" data-component="lists-navs">
+                        <div class="sandbox-card-header">
+                            <div class="d-flex align-items-center gap-2">
+                                <span class="badge rounded-pill text-bg-primary">7</span>
+                                <h3 class="h6 fw-bold mb-0">Списки (List Group) та Навігація (Navs)</h3>
+                            </div>
+                            <div class="d-flex gap-1">
+                                <button class="btn btn-sm btn-outline-secondary rounded-pill px-2.5" onclick="resetCard('lists-navs')">
+                                    <i class="bi bi-arrow-counterclockwise"></i> Скинути
+                                </button>
+                                <button class="btn btn-sm btn-outline-primary rounded-pill px-2.5" onclick="copyPreviewHTML('lists-preview')">
+                                    <i class="bi bi-code-slash"></i> HTML
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Live Preview -->
+                        <div class="preview-stage block-stage flex-grow-1" id="lists-preview">
+                            <div class="w-100 d-flex flex-column gap-3">
+                                <ul id="demoNavEl" class="nav nav-pills">
+                                    <li class="nav-item">
+                                        <a class="nav-link active" href="javascript:void(0)">Активна</a>
+                                    </li>
+                                    <li class="nav-item">
+                                        <a class="nav-link" href="javascript:void(0)">Посилання</a>
+                                    </li>
+                                    <li class="nav-item">
+                                        <a class="nav-link disabled" href="javascript:void(0)">Неактивна</a>
+                                    </li>
+                                </ul>
+
+                                <ul id="demoListGroupEl" class="list-group">
+                                    <li class="list-group-item active d-flex justify-content-between align-items-center">
+                                        Активний елемент списку <span class="badge bg-light text-dark rounded-pill">14</span>
+                                    </li>
+                                    <li class="list-group-item">Другий пункт списку</li>
+                                    <li class="list-group-item">Третій пункт списку</li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <!-- Controls -->
+                        <div class="p-3 p-md-4 d-flex flex-column gap-3">
+                            <div>
+                                <label class="form-label small fw-semibold mb-1">Класи навігації (.nav):</label>
+                                <input type="text" class="form-control class-input" data-target="demoNavEl" data-default="nav nav-pills" value="nav nav-pills">
+                                <div class="d-flex flex-wrap gap-1 mt-2" data-chips-for="demoNavEl">
+                                    <span class="preset-chip" data-class="nav-pills">nav-pills</span>
+                                    <span class="preset-chip" data-class="nav-tabs">nav-tabs</span>
+                                    <span class="preset-chip" data-class="nav-underline">nav-underline</span>
+                                    <span class="preset-chip" data-class="nav-fill">nav-fill</span>
+                                    <span class="preset-chip" data-class="justify-content-center">justify-content-center</span>
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="form-label small fw-semibold mb-1">Класи групи списку (.list-group):</label>
+                                <input type="text" class="form-control class-input" data-target="demoListGroupEl" data-default="list-group" value="list-group">
+                                <div class="d-flex flex-wrap gap-1 mt-2" data-chips-for="demoListGroupEl">
+                                    <span class="preset-chip" data-class="list-group-flush">list-group-flush</span>
+                                    <span class="preset-chip" data-class="list-group-numbered">list-group-numbered</span>
+                                    <span class="preset-chip" data-class="list-group-horizontal">list-group-horizontal</span>
+                                    <span class="preset-chip" data-class="shadow-sm">shadow-sm</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 8. ЛАБОРАТОРІЯ УТИЛІТ (SPACING, BORDERS, SHADOWS, OPACITY) -->
+                <div class="col-12">
+                    <div class="sandbox-card" data-component="utilities">
+                        <div class="sandbox-card-header">
+                            <div class="d-flex align-items-center gap-2">
+                                <span class="badge rounded-pill text-bg-primary">8</span>
+                                <h3 class="h6 fw-bold mb-0">Лабораторія утиліт (Spacing, Borders, Shadows, Opacity)</h3>
+                            </div>
+                            <div class="d-flex gap-1">
+                                <button class="btn btn-sm btn-outline-secondary rounded-pill px-2.5" onclick="resetCard('utilities')">
+                                    <i class="bi bi-arrow-counterclockwise"></i> Скинути
+                                </button>
+                                <button class="btn btn-sm btn-outline-primary rounded-pill px-2.5" onclick="copyPreviewHTML('utilities-preview')">
+                                    <i class="bi bi-code-slash"></i> HTML
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Live Preview -->
+                        <div class="preview-stage" id="utilities-preview" style="min-height: 210px;">
+                            <div class="margin-visualizer" title="Пунктирна рамка показує зовнішній відступ (margin)">
+                                <div id="util-box" class="p-4 m-2 bg-white text-dark border border-2 border-primary rounded-3 shadow">
+                                    <div class="fw-bold d-flex align-items-center gap-2">
+                                        <i class="bi bi-box-seam text-primary"></i> Експериментальний блок
+                                    </div>
+                                    <div class="small text-secondary mt-1">
+                                        Пунктирна зона навколо — це <code>margin</code>, а простір усередині — <code>padding</code>.
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Controls -->
+                        <div class="p-3 p-md-4">
+                            <label class="form-label small fw-semibold mb-1">Утилітарні класи блоку (&lt;div&gt;):</label>
+                            <input type="text" class="form-control class-input" data-target="util-box" data-default="p-4 m-2 bg-white text-dark border border-2 border-primary rounded-3 shadow" value="p-4 m-2 bg-white text-dark border border-2 border-primary rounded-3 shadow">
+
+                            <div class="row g-2 mt-2" data-chips-for="util-box">
+                                <div class="col-md-3">
+                                    <div class="small text-body-secondary mb-1">Відступи (Padding / Margin):</div>
+                                    <div class="d-flex flex-wrap gap-1">
+                                        <span class="preset-chip" data-class="p-2">p-2</span>
+                                        <span class="preset-chip" data-class="p-4">p-4</span>
+                                        <span class="preset-chip" data-class="p-5">p-5</span>
+                                        <span class="preset-chip" data-class="m-0">m-0</span>
+                                        <span class="preset-chip" data-class="m-2">m-2</span>
+                                        <span class="preset-chip" data-class="m-4">m-4</span>
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="small text-body-secondary mb-1">Рамки та заокруглення:</div>
+                                    <div class="d-flex flex-wrap gap-1">
+                                        <span class="preset-chip" data-class="border-0">border-0</span>
+                                        <span class="preset-chip" data-class="border-4">border-4</span>
+                                        <span class="preset-chip" data-class="border-danger">border-danger</span>
+                                        <span class="preset-chip" data-class="rounded-0">rounded-0</span>
+                                        <span class="preset-chip" data-class="rounded-pill">rounded-pill</span>
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="small text-body-secondary mb-1">Тіні та прозорість:</div>
+                                    <div class="d-flex flex-wrap gap-1">
+                                        <span class="preset-chip" data-class="shadow-none">shadow-none</span>
+                                        <span class="preset-chip" data-class="shadow">shadow</span>
+                                        <span class="preset-chip" data-class="shadow-lg">shadow-lg</span>
+                                        <span class="preset-chip" data-class="opacity-75">opacity-75</span>
+                                        <span class="preset-chip" data-class="opacity-50">opacity-50</span>
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="small text-body-secondary mb-1">Фон та градієнт:</div>
+                                    <div class="d-flex flex-wrap gap-1">
+                                        <span class="preset-chip" data-class="bg-primary">bg-primary</span>
+                                        <span class="preset-chip" data-class="bg-dark">bg-dark</span>
+                                        <span class="preset-chip" data-class="text-white">text-white</span>
+                                        <span class="preset-chip" data-class="bg-gradient">bg-gradient</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </main>
+
+    <!-- ПОВНИЙ ДОВІДНИК / ІНСТРУКЦІЯ ПО КЛАСАХ BOOTSTRAP 5 -->
+    <section id="cheatsheet-section" class="py-5 border-top" style="border-color: var(--shell-border) !important; background-color: var(--shell-card-bg);">
+        <div class="container-xl">
+            <div class="row align-items-end g-3 mb-4">
+                <div class="col-lg-6">
+                    <div class="d-inline-flex align-items-center gap-2 px-3 py-1 rounded-pill mb-2 small fw-medium" style="background-color: rgba(113, 44, 249, 0.1); color: #712cf9;">
+                        <i class="bi bi-journal-code"></i> Повна шпаргалка Bootstrap 5.3
+                    </div>
+                    <h2 class="h3 fw-bold mb-1">Довідник усіх класів Bootstrap</h2>
+                    <p class="text-body-secondary small mb-0">
+                        Натисніть на будь-який клас, щоб скопіювати його в буфер обміну та вставити у пісочницю вище.
+                    </p>
+                </div>
+
+                <!-- Пошук -->
+                <div class="col-lg-6">
+                    <div class="input-group">
+                        <span class="input-group-text bg-transparent"><i class="bi bi-search"></i></span>
+                        <input type="text" id="cheatsheetSearch" class="form-control" placeholder="Пошук класу або опису (напр. flex, shadow, rounded, btn, margin)...">
+                        <button class="btn btn-outline-secondary" type="button" id="clearSearchBtn" style="display: none;">
+                            <i class="bi bi-x-lg"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Фільтр за категоріями -->
+            <div class="d-flex flex-wrap gap-2 mb-4" id="categoryFilterBar">
+                <button class="btn btn-sm btn-primary rounded-pill px-3 active-cat" data-cat="all" style="background-color: #712cf9; border-color: #712cf9;">Усі категорії</button>
+                <button class="btn btn-sm btn-outline-secondary rounded-pill px-3" data-cat="grid">1. Сітка та Layout</button>
+                <button class="btn btn-sm btn-outline-secondary rounded-pill px-3" data-cat="flex">2. Flexbox та Вирівнювання</button>
+                <button class="btn btn-sm btn-outline-secondary rounded-pill px-3" data-cat="spacing">3. Відступи (Spacing)</button>
+                <button class="btn btn-sm btn-outline-secondary rounded-pill px-3" data-cat="colors">4. Кольори та Фони</button>
+                <button class="btn btn-sm btn-outline-secondary rounded-pill px-3" data-cat="typography">5. Типографіка</button>
+                <button class="btn btn-sm btn-outline-secondary rounded-pill px-3" data-cat="borders">6. Рамки та Заокруглення</button>
+                <button class="btn btn-sm btn-outline-secondary rounded-pill px-3" data-cat="effects">7. Тіні, Розміри, Позиція</button>
+                <button class="btn btn-sm btn-outline-secondary rounded-pill px-3" data-cat="components">8. Компоненти</button>
+            </div>
+
+            <!-- Сітка карток довідника -->
+            <div class="row g-4" id="cheatsheetGrid">
+                <!-- Генерується динамічно через JavaScript для чистоти та миттєвого пошуку -->
+            </div>
+
+            <!-- Повідомлення, якщо нічого не знайдено -->
+            <div id="noResultsMessage" class="text-center py-5 d-none">
+                <i class="bi bi-search fs-1 text-body-secondary"></i>
+                <h4 class="h6 fw-bold mt-2">За вашим запитом нічого не знайдено</h4>
+                <p class="small text-body-secondary">Спробуйте ввести іншу назву класу (наприклад: <code>col-</code>, <code>bg-</code>, <code>p-</code>, <code>btn-</code>).</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Футер -->
+    <footer class="py-4 border-top text-center small text-body-secondary" style="border-color: var(--shell-border) !important;">
+        <div class="container-xl">
+            Інтерактивний тренажер та довідник класів <strong>Bootstrap 5.3</strong> • Створено для швидкого візуального вивчення верстки
+        </div>
+    </footer>
+
+    <!-- Плаваюча кнопка швидкого повернення вгору / вниз -->
+    <a href="#top" class="btn btn-dark rounded-circle floating-nav d-flex align-items-center justify-content-center" style="width: 44px; height: 44px;" title="Повернутися до пісочниці">
+        <i class="bi bi-arrow-up"></i>
+    </a>
+
+    <!-- Кастомний Toast для повідомлень -->
+    <div class="toast-container-custom">
+        <div id="customToast" class="custom-toast-msg">
+            <i class="bi bi-check-circle-fill text-success"></i>
+            <span id="customToastText">Скопійовано!</span>
+        </div>
+    </div>
+
+    <!-- Bootstrap 5 JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        /**
+         * Повна база даних класів Bootstrap 5.3 для інтерактивного довідника внизу сторінки
+         */
+        const BOOTSTRAP_CHEATSHEET = [
+            {
+                category: 'grid',
+                title: '1. Сітка та Layout (Containers, Row, Cols)',
+                icon: 'bi-grid-3x3-gap',
+                description: '12-колонкова адаптивна сітка та контрольні точки (Breakpoints): sm (≥576px), md (≥768px), lg (≥992px), xl (≥1200px), xxl (≥1400px).',
+                groups: [
+                    {
+                        subtitle: 'Контейнери та рядки',
+                        items: [
+                            { cls: 'container', desc: 'Фіксована адаптивна ширина по центру' },
+                            { cls: 'container-fluid', desc: 'Повна ширина (100%) на всіх екранах' },
+                            { cls: 'container-md', desc: '100% до брейкпоінту md, далі фіксована' },
+                            { cls: 'row', desc: 'Горизонтальна обгортка для колонок' },
+                            { cls: 'row-cols-2', desc: 'Автоматично по 2 колонки в ряд (1..6)' },
+                            { cls: 'row-cols-md-3', desc: 'По 3 колонки починаючи з планшетів' }
+                        ]
+                    },
+                    {
+                        subtitle: 'Колонки, відступи (Gutters) та зміщення',
+                        items: [
+                            { cls: 'col', desc: 'Автоматична рівна ширина колонки' },
+                            { cls: 'col-6', desc: 'Половина ширини (6 з 12 колонок)' },
+                            { cls: 'col-12', desc: 'На всю ширину рядка (12 з 12)' },
+                            { cls: 'col-md-4', desc: 'Третина ширини на екранах ≥768px' },
+                            { cls: 'col-lg-3', desc: 'Чверть ширини на екранах ≥992px' },
+                            { cls: 'offset-md-2', desc: 'Зміщення колонки вправо на 2 колонки' },
+                            { cls: 'g-0', desc: 'Прибрати проміжки між колонками' },
+                            { cls: 'g-3', desc: 'Проміжок (gutter) 1rem по X та Y (0..5)' },
+                            { cls: 'gx-4', desc: 'Горизонтальний проміжок між колонками' },
+                            { cls: 'gy-3', desc: 'Вертикальний проміжок між колонками' }
+                        ]
+                    }
+                ]
+            },
+            {
+                category: 'flex',
+                title: '2. Flexbox та Вирівнювання',
+                icon: 'bi-distribute-horizontal',
+                description: 'Гнучке керування напрямком, вирівнюванням та порядком елементів усередині контейнерів.',
+                groups: [
+                    {
+                        subtitle: 'Display та напрямок',
+                        items: [
+                            { cls: 'd-flex', desc: 'Увімкнути Flexbox-контейнер' },
+                            { cls: 'd-inline-flex', desc: 'Рядковий Flexbox-контейнер' },
+                            { cls: 'd-none', desc: 'Приховати елемент (display: none)' },
+                            { cls: 'd-block', desc: 'Блочний елемент' },
+                            { cls: 'd-md-flex', desc: 'Flexbox починаючи з екранів md' },
+                            { cls: 'flex-row', desc: 'Елементи в рядок (за замовчуванням)' },
+                            { cls: 'flex-column', desc: 'Елементи в стовпчик зверху вниз' },
+                            { cls: 'flex-wrap', desc: 'Переносити елементи на новий рядок' },
+                            { cls: 'gap-2', desc: 'Відстань між flex-елементами (0..5)' }
+                        ]
+                    },
+                    {
+                        subtitle: 'Вирівнювання по осях та порядок',
+                        items: [
+                            { cls: 'justify-content-start', desc: 'Притиснути до початку (ліворуч)' },
+                            { cls: 'justify-content-center', desc: 'Вирівняти по горизонтальному центру' },
+                            { cls: 'justify-content-end', desc: 'Притиснути до кінця (праворуч)' },
+                            { cls: 'justify-content-between', desc: 'Рівномірно по ширині (перший і останній по краях)' },
+                            { cls: 'justify-content-around', desc: 'Рівні відступи навколо кожного елемента' },
+                            { cls: 'align-items-center', desc: 'Вирівняти по вертикальному центру' },
+                            { cls: 'align-items-start', desc: 'Вирівняти по верхньому краю' },
+                            { cls: 'align-items-end', desc: 'Вирівняти по нижньому краю' },
+                            { cls: 'align-self-center', desc: 'Індивідуальне вирівнювання одного елемента' },
+                            { cls: 'order-first', desc: 'Поставити елемент першим (order-0..5, order-last)' }
+                        ]
+                    }
+                ]
+            },
+            {
+                category: 'spacing',
+                title: '3. Відступи — Spacing (Margin та Padding)',
+                icon: 'bi-arrows-expand',
+                description: 'Формат: {властивість}{сторона}-{розмір}. Розміри: 0 (0px), 1 (0.25rem), 2 (0.5rem), 3 (1rem), 4 (1.5rem), 5 (3rem), auto.',
+                groups: [
+                    {
+                        subtitle: 'Зовнішні відступи (Margin)',
+                        items: [
+                            { cls: 'm-0', desc: 'Обнулити всі зовнішні відступи' },
+                            { cls: 'm-3', desc: 'Зовнішній відступ 1rem з усіх сторін' },
+                            { cls: 'mt-4', desc: 'Відступ зверху (margin-top)' },
+                            { cls: 'mb-3', desc: 'Відступ знизу (margin-bottom)' },
+                            { cls: 'ms-2', desc: 'Відступ зліва (margin-start)' },
+                            { cls: 'me-2', desc: 'Відступ справа (margin-end)' },
+                            { cls: 'mx-auto', desc: 'Центрування блоку по горизонталі' },
+                            { cls: 'my-5', desc: 'Вертикальні відступи зверху і знизу' }
+                        ]
+                    },
+                    {
+                        subtitle: 'Внутрішні відступи (Padding)',
+                        items: [
+                            { cls: 'p-0', desc: 'Обнулити всі внутрішні відступи' },
+                            { cls: 'p-3', desc: 'Внутрішній відступ 1rem з усіх сторін' },
+                            { cls: 'p-4', desc: 'Внутрішній відступ 1.5rem' },
+                            { cls: 'pt-3', desc: 'Внутрішній відступ зверху (padding-top)' },
+                            { cls: 'pb-3', desc: 'Внутрішній відступ знизу (padding-bottom)' },
+                            { cls: 'ps-3', desc: 'Внутрішній відступ зліва (padding-start)' },
+                            { cls: 'pe-3', desc: 'Внутрішній відступ справа (padding-end)' },
+                            { cls: 'px-4', desc: 'Горизонтальні внутрішні відступи (ліво+право)' },
+                            { cls: 'py-2', desc: 'Вертикальні внутрішні відступи (верх+низ)' }
+                        ]
+                    }
+                ]
+            },
+            {
+                category: 'colors',
+                title: '4. Кольори, Фони та Градієнти',
+                icon: 'bi-palette',
+                description: 'Семантична палітра: primary, secondary, success, danger, warning, info, light, dark, body, white.',
+                groups: [
+                    {
+                        subtitle: 'Колір тексту та комбіновані плашки',
+                        items: [
+                            { cls: 'text-primary', desc: 'Основний синій колір тексту' },
+                            { cls: 'text-success', desc: 'Зелений колір успіху' },
+                            { cls: 'text-danger', desc: 'Червоний колір помилки' },
+                            { cls: 'text-warning', desc: 'Жовтий/помаранчевий текст' },
+                            { cls: 'text-muted', desc: 'Приглушений сірий текст' },
+                            { cls: 'text-body-secondary', desc: 'Адаптивний другорядний текст (light/dark)' },
+                            { cls: 'text-bg-primary', desc: 'Синій фон + автоматично контрастний білий текст' },
+                            { cls: 'text-bg-dark', desc: 'Темний фон + світлий текст' }
+                        ]
+                    },
+                    {
+                        subtitle: 'Фони, прозорість фону та градієнти',
+                        items: [
+                            { cls: 'bg-primary', desc: 'Синій фон' },
+                            { cls: 'bg-success', desc: 'Зелений фон' },
+                            { cls: 'bg-light', desc: 'Світлий фон' },
+                            { cls: 'bg-dark', desc: 'Темний фон' },
+                            { cls: 'bg-transparent', desc: 'Прозорий фон' },
+                            { cls: 'bg-gradient', desc: 'Додає мʼякий лінійний градієнт поверх bg-*' },
+                            { cls: 'bg-opacity-75', desc: 'Прозорість фону 75% (10, 25, 50, 75, 100)' },
+                            { cls: 'bg-primary-subtle', desc: 'Ніжний пастельний відтінок фону' }
+                        ]
+                    }
+                ]
+            },
+            {
+                category: 'typography',
+                title: '5. Типографіка та Текст',
+                icon: 'bi-fonts',
+                description: 'Керування заголовками, кеглем, накресленням, регістром та перенесенням рядків.',
+                groups: [
+                    {
+                        subtitle: 'Розміри та накреслення',
+                        items: [
+                            { cls: 'display-1', desc: 'Надвеликий акцентний заголовок (display-1..6)' },
+                            { cls: 'h1', desc: 'Стилізація тексту як заголовок H1 (h1..h6)' },
+                            { cls: 'fs-1', desc: 'Розмір шрифту (fs-1 найбільший, fs-6 найменший)' },
+                            { cls: 'lead', desc: 'Виділений вступний абзац трохи більшого розміру' },
+                            { cls: 'small', desc: 'Зменшений текст (85%)' },
+                            { cls: 'fw-bold', desc: 'Жирний текст (700)' },
+                            { cls: 'fw-semibold', desc: 'Напівжирний текст (600)' },
+                            { cls: 'fw-light', desc: 'Тонкий шрифт (300)' },
+                            { cls: 'fst-italic', desc: 'Курсивне накреслення' },
+                            { cls: 'font-monospace', desc: 'Моноширинний шрифт для коду' }
+                        ]
+                    },
+                    {
+                        subtitle: 'Вирівнювання, регістр та обрізання',
+                        items: [
+                            { cls: 'text-start', desc: 'Вирівнювання по лівому краю' },
+                            { cls: 'text-center', desc: 'Вирівнювання по центру' },
+                            { cls: 'text-end', desc: 'Вирівнювання по правому краю' },
+                            { cls: 'text-uppercase', desc: 'УСІ ЛІТЕРИ ВЕЛИКІ' },
+                            { cls: 'text-lowercase', desc: 'усі літери малі' },
+                            { cls: 'text-capitalize', desc: 'Кожне Слово З Великої Літери' },
+                            { cls: 'text-truncate', desc: 'Обрізати довгий текст трикрапкою (...)' },
+                            { cls: 'text-decoration-none', desc: 'Прибрати підкреслення у посилань' },
+                            { cls: 'lh-1', desc: 'Міжрядковий інтервал (lh-1, lh-sm, lh-base, lh-lg)' }
+                        ]
+                    }
+                ]
+            },
+            {
+                category: 'borders',
+                title: '6. Рамки та Заокруглення (Borders & Radius)',
+                icon: 'bi-bounding-box',
+                description: 'Додавання або видалення меж елементів, їх товщина, колір та радіус кутів.',
+                groups: [
+                    {
+                        subtitle: 'Рамки (Borders)',
+                        items: [
+                            { cls: 'border', desc: 'Додати рамку 1px з усіх сторін' },
+                            { cls: 'border-0', desc: 'Прибрати всі рамки' },
+                            { cls: 'border-top', desc: 'Тільки верхня рамка (border-bottom, border-start, border-end)' },
+                            { cls: 'border-2', desc: 'Товщина рамки 2px (border-1..5)' },
+                            { cls: 'border-primary', desc: 'Синій колір рамки (працює з усіма кольорами)' },
+                            { cls: 'border-subtle', desc: 'Мʼяка напівпрозора рамка' }
+                        ]
+                    },
+                    {
+                        subtitle: 'Заокруглення кутів (Border Radius)',
+                        items: [
+                            { cls: 'rounded', desc: 'Стандартне легке заокруглення' },
+                            { cls: 'rounded-0', desc: 'Гострі кути (0px)' },
+                            { cls: 'rounded-3', desc: 'Середнє заокруглення (rounded-1..5)' },
+                            { cls: 'rounded-4', desc: 'Велике сучасне заокруглення (1rem)' },
+                            { cls: 'rounded-circle', desc: 'Ідеальне коло (для квадратних елементів)' },
+                            { cls: 'rounded-pill', desc: 'Форма капсули / пігулки' },
+                            { cls: 'rounded-top', desc: 'Заокруглити лише верхні кути' }
+                        ]
+                    }
+                ]
+            },
+            {
+                category: 'effects',
+                title: '7. Тіні, Розміри та Позиціонування',
+                icon: 'bi-layers',
+                description: 'Глибина елементів за допомогою тіней, відсоткові розміри та координатне позиціонування.',
+                groups: [
+                    {
+                        subtitle: 'Тіні та прозорість',
+                        items: [
+                            { cls: 'shadow-none', desc: 'Прибрати тінь' },
+                            { cls: 'shadow-sm', desc: 'Легка делікатна тінь' },
+                            { cls: 'shadow', desc: 'Стандартна тінь картки' },
+                            { cls: 'shadow-lg', desc: 'Глибока обʼємна тінь' },
+                            { cls: 'opacity-100', desc: 'Повна непрозорість (0, 25, 50, 75, 100)' }
+                        ]
+                    },
+                    {
+                        subtitle: 'Розміри та позиціонування',
+                        items: [
+                            { cls: 'w-25', desc: 'Ширина 25% (w-25, w-50, w-75, w-100, w-auto)' },
+                            { cls: 'w-100', desc: 'Розтягнути на 100% ширини батька' },
+                            { cls: 'h-100', desc: 'Висота 100% (h-25, h-50, h-75, h-100)' },
+                            { cls: 'mw-100', desc: 'max-width: 100% (корисно для зображень)' },
+                            { cls: 'vh-100', desc: 'Висота на весь екран (100vh)' },
+                            { cls: 'position-relative', desc: 'Відносне позиціонування (база для absolute)' },
+                            { cls: 'position-absolute', desc: 'Абсолютне позиціонування' },
+                            { cls: 'top-0', desc: 'Притиснути до верху (top-0, top-50, top-100)' },
+                            { cls: 'start-50', desc: 'Зміщення зліва на 50% (start-0, start-50, start-100)' },
+                            { cls: 'translate-middle', desc: 'Точне центрування абсолютно позиціонованого блоку' },
+                            { cls: 'z-3', desc: 'Шар накладання z-index (z-n1, z-0, z-1, z-2, z-3)' }
+                        ]
+                    }
+                ]
+            },
+            {
+                category: 'components',
+                title: '8. Готові компоненти інтерфейсу',
+                icon: 'bi-puzzle',
+                description: 'Базові класи для кнопок, форм, карток, навігації, таблиць та індикаторів.',
+                groups: [
+                    {
+                        subtitle: 'Кнопки, Бейджі та Сповіщення',
+                        items: [
+                            { cls: 'btn', desc: 'Базовий обовʼязковий клас для будь-якої кнопки' },
+                            { cls: 'btn-primary', desc: 'Залита кнопка основного кольору (btn-success, btn-danger...)' },
+                            { cls: 'btn-outline-primary', desc: 'Контурна кнопка з прозорим фоном' },
+                            { cls: 'btn-lg', desc: 'Велика кнопка (btn-sm для маленької)' },
+                            { cls: 'btn-close', desc: 'Стандартний хрестик закриття модалки чи сповіщення' },
+                            { cls: 'badge', desc: 'Компактний лічильник або мітка статусу' },
+                            { cls: 'alert', desc: 'Блок важливого повідомлення (у парі з alert-info, alert-danger)' }
+                        ]
+                    },
+                    {
+                        subtitle: 'Картки, Форми, Списки та Індикатори',
+                        items: [
+                            { cls: 'card', desc: 'Контейнер картки (всередині: card-header, card-body, card-title)' },
+                            { cls: 'form-control', desc: 'Стилізація текстових полів input та textarea' },
+                            { cls: 'form-select', desc: 'Стилізація випадаючого списку select' },
+                            { cls: 'form-check-input', desc: 'Чекбокс або радіокнопка (додайте form-switch для перемикача)' },
+                            { cls: 'is-valid', desc: 'Зелена рамка валідації форми (is-invalid для помилки)' },
+                            { cls: 'list-group', desc: 'Контейнер списку (елементи мають клас list-group-item)' },
+                            { cls: 'nav-pills', desc: 'Навігація у вигляді кнопок-пігулок (або nav-tabs для вкладок)' },
+                            { cls: 'spinner-border', desc: 'Круговий індикатор завантаження (або spinner-grow)' },
+                            { cls: 'table-striped', desc: 'Смугаста таблиця (разом із базовим класом table)' },
+                            { cls: 'img-fluid', desc: 'Адаптивне зображення, що не виходить за межі блоку' }
+                        ]
+                    }
+                ]
+            }
+        ];
+
+        // Елемент сповіщення (Toast)
+        let toastTimeout = null;
+        function showToast(message) {
+            const toastEl = document.getElementById('customToast');
+            const toastText = document.getElementById('customToastText');
+            toastText.textContent = message;
+            toastEl.classList.add('show');
+
+            if (toastTimeout) clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toastEl.classList.remove('show');
+            }, 2200);
+        }
+
+        // Надійне копіювання в буфер обміну (сумісне з iframe)
+        function copyToClipboard(text, successMsg) {
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand('copy');
+                showToast(successMsg || `Скопійовано: ${text}`);
+            } catch (err) {
+                showToast('Не вдалося скопіювати текст');
+            }
+            document.body.removeChild(textarea);
+        }
+
+        // Синхронізація активного стану тегів-підказок із поточними класами елемента
+        function syncPresetChips(targetId, currentClassString) {
+            const classesList = currentClassString.trim().split(/\s+/).filter(Boolean);
+            const chipContainers = document.querySelectorAll(`[data-chips-for="${targetId}"]`);
+            chipContainers.forEach(container => {
+                const chips = container.querySelectorAll('.preset-chip');
+                chips.forEach(chip => {
+                    const cls = chip.getAttribute('data-class');
+                    if (classesList.includes(cls)) {
+                        chip.classList.add('active');
+                    } else {
+                        chip.classList.remove('active');
+                    }
+                });
+            });
+        }
+
+        // Оновлення цільового DOM-елемента при зміні інпуту
+        function applyClassesToTarget(inputEl) {
+            const targetId = inputEl.getAttribute('data-target');
+            const labelId = inputEl.getAttribute('data-label');
+            const targetEl = document.getElementById(targetId);
+            if (!targetEl) return;
+
+            const newClasses = inputEl.value.trim();
+            targetEl.className = newClasses;
+
+            // Якщо у елемента є текстова мітка його поточних класів (напр. у сітці)
+            if (labelId) {
+                const labelEl = document.getElementById(labelId);
+                if (labelEl) {
+                    labelEl.textContent = newClasses || '(без класів)';
+                }
+            }
+
+            syncPresetChips(targetId, newClasses);
+        }
+
+        // Ініціалізація всіх полів вводу та швидких тегів
+        function initSandboxControls() {
+            const inputs = document.querySelectorAll('.class-input');
+            inputs.forEach(input => {
+                // Початкова синхронізація підсвічування тегів
+                syncPresetChips(input.getAttribute('data-target'), input.value);
+
+                // Слухач живого вводу
+                input.addEventListener('input', () => {
+                    applyClassesToTarget(input);
+                });
+            });
+
+            // Клік по швидкому тегу-пресету (додає або видаляє клас)
+            const allChips = document.querySelectorAll('.preset-chip');
+            allChips.forEach(chip => {
+                chip.addEventListener('click', () => {
+                    const container = chip.closest('[data-chips-for]');
+                    if (!container) return;
+                    const targetId = container.getAttribute('data-chips-for');
+                    const input = document.querySelector(`.class-input[data-target="${targetId}"]`);
+                    if (!input) return;
+
+                    const toggleClass = chip.getAttribute('data-class');
+                    let currentClasses = input.value.trim().split(/\s+/).filter(Boolean);
+
+                    if (currentClasses.includes(toggleClass)) {
+                        currentClasses = currentClasses.filter(c => c !== toggleClass);
+                    } else {
+                        currentClasses.push(toggleClass);
+                    }
+
+                    input.value = currentClasses.join(' ');
+                    applyClassesToTarget(input);
+                });
+            });
+        }
+
+        // Скидання конкретної картки-компонента
+        function resetCard(componentName) {
+            const card = document.querySelector(`.sandbox-card[data-component="${componentName}"]`);
+            if (!card) return;
+            const inputs = card.querySelectorAll('.class-input');
+            inputs.forEach(input => {
+                input.value = input.getAttribute('data-default') || '';
+                applyClassesToTarget(input);
+            });
+            showToast('Параметри картки скинуто до початкових');
+        }
+
+        // Скидання всіх компонентів на сторінці
+        function resetAllComponents() {
+            const inputs = document.querySelectorAll('.class-input');
+            inputs.forEach(input => {
+                input.value = input.getAttribute('data-default') || '';
+                applyClassesToTarget(input);
+            });
+            showToast('Усі компоненти повернуто до стандартного вигляду');
+        }
+
+        // Копіювання чистого HTML із зони попереднього перегляду
+        function copyPreviewHTML(previewId) {
+            const previewEl = document.getElementById(previewId);
+            if (!previewEl) return;
+
+            // Клонуємо вузол, щоб очистити службові ID пісочниці для чистого коду
+            const clone = previewEl.cloneNode(true);
+            clone.querySelectorAll('[id]').forEach(el => {
+                if (el.id.startsWith('btn-target') || el.id.startsWith('typo-') || el.id.startsWith('card-') ||
+                    el.id.startsWith('alert-') || el.id.startsWith('progress-') || el.id.startsWith('grid-') ||
+                    el.id.startsWith('label-') || el.id.startsWith('demo') || el.id.startsWith('util-')) {
+                    el.removeAttribute('id');
+                }
+            });
+
+            const formattedHtml = clone.innerHTML.trim().replace(/^\s+/gm, '');
+            copyToClipboard(formattedHtml, 'HTML-код елемента скопійовано в буфер!');
+        }
+
+        // Рендеринг карток довідника внизу сторінки
+        let currentCategory = 'all';
+        let currentSearchQuery = '';
+
+        function renderCheatsheet() {
+            const grid = document.getElementById('cheatsheetGrid');
+            const noResults = document.getElementById('noResultsMessage');
+            grid.innerHTML = '';
+
+            const query = currentSearchQuery.toLowerCase().trim();
+            let totalVisibleCards = 0;
+
+            BOOTSTRAP_CHEATSHEET.forEach(section => {
+                if (currentCategory !== 'all' && section.category !== currentCategory) {
+                    return;
+                }
+
+                // Фільтруємо підгрупи та класи за пошуковим запитом
+                const filteredGroups = section.groups.map(group => {
+                    const matchedItems = group.items.filter(item => {
+                        if (!query) return true;
+                        return item.cls.toLowerCase().includes(query) ||
+                               item.desc.toLowerCase().includes(query) ||
+                               section.title.toLowerCase().includes(query);
+                    });
+                    return { ...group, items: matchedItems };
+                }).filter(group => group.items.length > 0);
+
+                if (filteredGroups.length === 0) return;
+
+                totalVisibleCards++;
+
+                const colDiv = document.createElement('div');
+                colDiv.className = 'col-lg-6';
+
+                let groupsHtml = '';
+                filteredGroups.forEach(group => {
+                    const itemsHtml = group.items.map(item => `
+                        <div class="d-flex align-items-baseline justify-content-between gap-2 py-1.5 border-bottom border-opacity-10" style="border-color: var(--shell-border) !important;">
+                            <button type="button" class="class-pill-copy flex-shrink-0" onclick="copyToClipboard('${item.cls}', 'Клас «${item.cls}» скопійовано!')" title="Натисніть, щоб скопіювати">
+                                <span>.${item.cls}</span>
+                                <i class="bi bi-clipboard" style="font-size: 0.7rem;"></i>
+                            </button>
+                            <span class="small text-body-secondary text-end">${item.desc}</span>
+                        </div>
+                    `).join('');
+
+                    groupsHtml += `
+                        <div class="mb-3 last-mb-0">
+                            <div class="small fw-semibold text-uppercase tracking-wider mb-2" style="font-size: 0.72rem; color: #712cf9;">
+                                ${group.subtitle}
+                            </div>
+                            <div class="d-flex flex-column gap-1">
+                                ${itemsHtml}
+                            </div>
+                        </div>
+                    `;
+                });
+
+                colDiv.innerHTML = `
+                    <div class="cheat-card p-3 p-md-4">
+                        <div class="d-flex align-items-center gap-2 mb-2">
+                            <span class="rounded-3 d-inline-flex align-items-center justify-content-center" style="width: 34px; height: 34px; background-color: rgba(113, 44, 249, 0.12); color: #712cf9;">
+                                <i class="bi ${section.icon}"></i>
+                            </span>
+                            <h3 class="h6 fw-bold mb-0">${section.title}</h3>
+                        </div>
+                        <p class="small text-body-secondary mb-3">${section.description}</p>
+                        ${groupsHtml}
+                    </div>
+                `;
+
+                grid.appendChild(colDiv);
+            });
+
+            if (totalVisibleCards === 0) {
+                noResults.classList.remove('d-none');
+            } else {
+                noResults.classList.add('d-none');
+            }
+        }
+
+        // Ініціалізація пошуку та фільтрів категорій у довіднику
+        function initCheatsheetControls() {
+            const searchInput = document.getElementById('cheatsheetSearch');
+            const clearBtn = document.getElementById('clearSearchBtn');
+            const catButtons = document.querySelectorAll('#categoryFilterBar button');
+
+            searchInput.addEventListener('input', (e) => {
+                currentSearchQuery = e.target.value;
+                clearBtn.style.display = currentSearchQuery ? 'inline-block' : 'none';
+                renderCheatsheet();
+            });
+
+            clearBtn.addEventListener('click', () => {
+                searchInput.value = '';
+                currentSearchQuery = '';
+                clearBtn.style.display = 'none';
+                renderCheatsheet();
+                searchInput.focus();
+            });
+
+            catButtons.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    catButtons.forEach(b => {
+                        b.classList.remove('btn-primary', 'active-cat');
+                        b.classList.add('btn-outline-secondary');
+                        b.style.backgroundColor = '';
+                        b.style.borderColor = '';
+                    });
+
+                    btn.classList.remove('btn-outline-secondary');
+                    btn.classList.add('btn-primary', 'active-cat');
+                    btn.style.backgroundColor = '#712cf9';
+                    btn.style.borderColor = '#712cf9';
+
+                    currentCategory = btn.getAttribute('data-cat');
+                    renderCheatsheet();
+                });
+            });
+        }
+
+        // Перемикач світлої/темної теми оболонки
+        function initThemeToggle() {
+            const toggleBtn = document.getElementById('themeToggleBtn');
+            const themeIcon = document.getElementById('themeIcon');
+            const htmlEl = document.documentElement;
+
+            toggleBtn.addEventListener('click', () => {
+                const currentTheme = htmlEl.getAttribute('data-bs-theme');
+                const nextTheme = currentTheme === 'dark' ? 'light' : 'dark';
+                htmlEl.setAttribute('data-bs-theme', nextTheme);
+
+                if (nextTheme === 'dark') {
+                    themeIcon.classList.replace('bi-moon-stars', 'bi-sun-fill');
+                } else {
+                    themeIcon.classList.replace('bi-sun-fill', 'bi-moon-stars');
+                }
+            });
+        }
+
+        // Запуск застосунку після завантаження DOM
+        document.addEventListener('DOMContentLoaded', () => {
+            initSandboxControls();
+            initCheatsheetControls();
+            initThemeToggle();
+            renderCheatsheet();
+
+            document.getElementById('resetAllBtn').addEventListener('click', resetAllComponents);
+        });
+    </script>
+</body>
+</html>
