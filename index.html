@@ -220,6 +220,31 @@
             justify-content: center;
             transition: all 0.2s ease;
         }
+        /* Редактор картки: схема частин */
+        .part-tree { background: var(--shell-bg); border: 1px solid var(--shell-border); border-radius: 0.75rem; padding: 0.6rem; }
+        .part-indent { margin-left: 1rem; padding-left: 0.6rem; border-left: 1px dashed var(--shell-border); }
+        .part-row { display: flex; align-items: center; gap: 0.5rem; margin: 0.15rem 0; }
+        .part-btn { flex: 1; display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; text-align: left;
+            background: transparent; border: 1px solid transparent; border-radius: 0.5rem; padding: 0.25rem 0.5rem; color: inherit; font-size: 0.8rem; }
+        .part-btn code { color: var(--bs-brand); font-family: 'JetBrains Mono', monospace; }
+        .part-btn span { color: var(--shell-text-muted); font-size: 0.75rem; }
+        .part-btn:hover { background: rgba(var(--bs-brand-rgb), 0.08); }
+        .part-btn.active { background: rgba(var(--bs-brand-rgb), 0.14); border-color: var(--bs-brand); }
+        [data-part-active] { outline: 2px dashed var(--bs-brand); outline-offset: -2px; }
+        #card-preview [id^="card-"]:not(#card-preview) { cursor: pointer; }
+
+        /* Іконки */
+        .snip { font-family: 'JetBrains Mono', monospace; font-size: 0.78rem; background: var(--shell-card-bg); border: 1px solid var(--shell-border);
+            border-radius: 0.5rem; padding: 0.4rem 0.6rem; overflow-x: auto; white-space: nowrap; color: inherit; }
+        .icon-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(42px, 1fr)); gap: 0.4rem; }
+        .icon-pick { aspect-ratio: 1; border-radius: 0.5rem; border: 1px solid var(--shell-border); background: var(--shell-bg); color: inherit; font-size: 1.15rem; transition: all 0.15s ease; }
+        .icon-pick:hover { border-color: var(--bs-brand); color: var(--bs-brand); }
+        .icon-pick.active { background: var(--bs-brand); border-color: var(--bs-brand); color: #fff; }
+
+        /* Галерея */
+        .gallery-thumb { padding: 0; width: 60px; height: 38px; border: 2px solid transparent; border-radius: 0.4rem; overflow: hidden; opacity: 0.55; background: none; transition: all 0.15s ease; }
+        .gallery-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .gallery-thumb.active { opacity: 1; border-color: var(--bs-brand); }
     </style>
 </head>
 <body>
@@ -266,9 +291,9 @@
             <div class="row align-items-center g-4">
                 <div class="col-lg-8">
                     <div class="d-inline-flex align-items-center gap-2 px-3 py-1 rounded-pill mb-3 small fw-medium" style="background-color: rgba(var(--bs-brand-rgb), 0.1); color: var(--bs-brand);">
-                        <i class="bi bi-magic"></i> Навчання без редагування коду
+                        <i class="bi bi-magic"></i>Bootstrap v5.3
                     </div>
-                    <h1 class="display-6 fw-bold mb-2">Bootstrap v5.3</h1>
+                    <h1 class="display-6 fw-bold mb-2">Навчання без редагування коду</h1>
                     <p class="lead text-body-secondary mb-0 fs-6">
                         Вводь назви класів прямо у поля на картках або натискай на швидкі теги-підказки — елементи миттєво змінюватимуть вигляд. Внизу сторінки доступний повний інтерактивний довідник класів із копіюванням в один клік.
                     </p>
@@ -451,7 +476,7 @@
                     </div>
                 </div>
 
-                <!-- 3. КАРТКА -->
+                <!-- 3. КАРТКА (редактор за частинами) -->
                 <div class="col-lg-6">
                     <div class="sandbox-card h-100 d-flex flex-column" data-component="card">
                         <div class="sandbox-card-header">
@@ -460,63 +485,80 @@
                                 <h3 class="h6 fw-bold mb-0">Компонент Картки (Card)</h3>
                             </div>
                             <div class="d-flex gap-1">
-                                <button class="btn btn-sm btn-outline-secondary rounded-pill px-2.5" onclick="resetCard('card')">
-                                    <i class="bi bi-arrow-counterclockwise"></i> Скинути
-                                </button>
-                                <button class="btn btn-sm btn-outline-primary rounded-pill px-2.5" onclick="copyPreviewHTML('card-preview')">
-                                    <i class="bi bi-code-slash"></i> HTML
-                                </button>
+                                <button class="btn btn-sm btn-outline-secondary rounded-pill px-2.5" onclick="resetCard('card')"><i class="bi bi-arrow-counterclockwise"></i> Скинути</button>
+                                <button class="btn btn-sm btn-outline-primary rounded-pill px-2.5" onclick="copyPreviewHTML('card-preview')"><i class="bi bi-code-slash"></i> HTML</button>
                             </div>
                         </div>
 
                         <div class="preview-stage flex-grow-1" id="card-preview">
-                            <div id="card-outer" class="card shadow-sm" style="max-width: 360px; width: 100%;">
+                            <div id="card-outer" class="card shadow-sm" style="max-width: 360px; width: 100%;" data-part-active>
+                                <img id="card-img-el" class="card-img-top" alt="Зображення" style="height: 110px; object-fit: cover;" data-gradient="#6f42c1,#0dcaf0">
                                 <div id="card-header-el" class="card-header fw-semibold">
                                     <i class="bi bi-stars me-1"></i> Рекомендовано
                                 </div>
                                 <div id="card-body-el" class="card-body">
-                                    <h5 class="card-title">Інтерактивна картка</h5>
-                                    <p class="card-text small">Змінюйте рамки, фон, тіні та заокруглення зовнішнього контейнера або внутрішніх блоків.</p>
+                                    <h5 id="card-title-el" class="card-title">Інтерактивна картка</h5>
+                                    <p id="card-text-el" class="card-text small">Клікніть на будь-яку частину картки або на схему нижче, щоб змінити її класи.</p>
                                     <a href="javascript:void(0)" id="card-btn-el" class="btn btn-primary btn-sm">Дізнатися більше</a>
                                 </div>
+                                <div id="card-footer-el" class="card-footer text-body-secondary small">Оновлено 3 хв тому</div>
                             </div>
                         </div>
 
                         <div class="p-3 p-md-4 d-flex flex-column gap-3">
                             <div>
-                                <label class="form-label small fw-semibold mb-1">1. Зовнішній блок (.card):</label>
-                                <input type="text" class="form-control class-input" data-target="card-outer" data-default="card shadow-sm" value="card shadow-sm">
-                                <div class="d-flex flex-wrap gap-1 mt-2" data-chips-for="card-outer">
-                                    <span class="preset-chip" data-class="border-primary">border-primary</span>
-                                    <span class="preset-chip" data-class="border-success">border-success</span>
-                                    <span class="preset-chip" data-class="border-2">border-2</span>
-                                    <span class="preset-chip" data-class="border-0">border-0</span>
-                                    <span class="preset-chip" data-class="shadow-lg">shadow-lg</span>
-                                    <span class="preset-chip" data-class="rounded-4">rounded-4</span>
-                                    <span class="preset-chip" data-class="text-bg-dark">text-bg-dark</span>
-                                    <span class="preset-chip" data-class="text-center">text-center</span>
-                                </div>
+                                <div class="small fw-semibold mb-2">Із чого складається картка <span class="text-body-secondary fw-normal">— оберіть частину; галочка показує або ховає її</span></div>
+                                <div class="part-tree" id="cardTree"><div class="part-row"><button type="button" class="part-btn active" data-part="card-outer"><code>div.card</code><span>Уся картка</span></button></div><div class="part-indent"><div class="part-row"><button type="button" class="part-btn" data-part="card-img-el"><code>img.card-img-top</code><span>Картинка</span></button><input type="checkbox" class="form-check-input opt-toggle mt-0" data-targets="#card-img-el" data-default="1" checked title="Показати / сховати частину"></div><div class="part-row"><button type="button" class="part-btn" data-part="card-header-el"><code>div.card-header</code><span>Шапка</span></button><input type="checkbox" class="form-check-input opt-toggle mt-0" data-targets="#card-header-el" data-default="1" checked title="Показати / сховати частину"></div><div class="part-row"><button type="button" class="part-btn" data-part="card-body-el"><code>div.card-body</code><span>Тіло</span></button></div><div class="part-indent"><div class="part-row"><button type="button" class="part-btn" data-part="card-title-el"><code>h5.card-title</code><span>Заголовок</span></button></div><div class="part-row"><button type="button" class="part-btn" data-part="card-text-el"><code>p.card-text</code><span>Текст</span></button></div><div class="part-row"><button type="button" class="part-btn" data-part="card-btn-el"><code>a.btn</code><span>Кнопка</span></button></div></div><div class="part-row"><button type="button" class="part-btn" data-part="card-footer-el"><code>div.card-footer</code><span>Підвал</span></button><input type="checkbox" class="form-check-input opt-toggle mt-0" data-targets="#card-footer-el" data-default="1" checked title="Показати / сховати частину"></div></div></div>
                             </div>
-
-                            <div class="row g-2">
-                                <div class="col-sm-6">
-                                    <label class="form-label small fw-semibold mb-1">2. Шапка (.card-header):</label>
-                                    <input type="text" class="form-control class-input" data-target="card-header-el" data-default="card-header fw-semibold" value="card-header fw-semibold">
-                                    <div class="d-flex flex-wrap gap-1 mt-2" data-chips-for="card-header-el">
-                                        <span class="preset-chip" data-class="bg-primary">bg-primary</span>
-                                        <span class="preset-chip" data-class="text-white">text-white</span>
-                                        <span class="preset-chip" data-class="bg-transparent">bg-transparent</span>
-                                    </div>
-                                </div>
-                                <div class="col-sm-6">
-                                    <label class="form-label small fw-semibold mb-1">3. Кнопка всередині:</label>
-                                    <input type="text" class="form-control class-input" data-target="card-btn-el" data-default="btn btn-primary btn-sm" value="btn btn-primary btn-sm">
-                                    <div class="d-flex flex-wrap gap-1 mt-2" data-chips-for="card-btn-el">
-                                        <span class="preset-chip" data-class="w-100">w-100</span>
-                                        <span class="preset-chip" data-class="btn-outline-light">btn-outline-light</span>
-                                        <span class="preset-chip" data-class="rounded-pill">rounded-pill</span>
-                                    </div>
-                                </div>
+                            <div>
+                            <div class="part-panel" data-panel="card-outer">
+                                <label class="form-label small fw-semibold mb-1">Класи частини <code>div.card</code></label>
+                                <div class="small text-body-secondary mb-2">Зовнішній контейнер: рамка, тінь, заокруглення, фон усієї картки.</div>
+                                <input type="text" class="form-control class-input" data-target="card-outer" data-default="card shadow-sm" value="card shadow-sm">
+                                <div class="d-flex flex-wrap gap-1 mt-2" data-chips-for="card-outer"><span class="preset-chip" data-class="border-primary">border-primary</span><span class="preset-chip" data-class="border-success">border-success</span><span class="preset-chip" data-class="border-2">border-2</span><span class="preset-chip" data-class="border-0">border-0</span><span class="preset-chip" data-class="shadow-lg">shadow-lg</span><span class="preset-chip" data-class="rounded-4">rounded-4</span><span class="preset-chip" data-class="text-bg-dark">text-bg-dark</span><span class="preset-chip" data-class="text-center">text-center</span></div>
+                            </div>
+                            <div class="part-panel" hidden data-panel="card-img-el">
+                                <label class="form-label small fw-semibold mb-1">Класи частини <code>img.card-img-top</code></label>
+                                <div class="small text-body-secondary mb-2">Зображення зверху картки. Клас card-img-top потрібен, щоб воно вписалось у кути.</div>
+                                <input type="text" class="form-control class-input" data-target="card-img-el" data-default="card-img-top" value="card-img-top">
+                                <div class="d-flex flex-wrap gap-1 mt-2" data-chips-for="card-img-el"><span class="preset-chip" data-class="card-img-top">card-img-top</span><span class="preset-chip" data-class="rounded-0">rounded-0</span><span class="preset-chip" data-class="opacity-75">opacity-75</span><span class="preset-chip" data-class="opacity-50">opacity-50</span><span class="preset-chip" data-class="object-fit-contain">object-fit-contain</span></div>
+                            </div>
+                            <div class="part-panel" hidden data-panel="card-header-el">
+                                <label class="form-label small fw-semibold mb-1">Класи частини <code>div.card-header</code></label>
+                                <div class="small text-body-secondary mb-2">Верхній рядок із заголовком або міткою.</div>
+                                <input type="text" class="form-control class-input" data-target="card-header-el" data-default="card-header fw-semibold" value="card-header fw-semibold">
+                                <div class="d-flex flex-wrap gap-1 mt-2" data-chips-for="card-header-el"><span class="preset-chip" data-class="bg-primary">bg-primary</span><span class="preset-chip" data-class="text-white">text-white</span><span class="preset-chip" data-class="bg-transparent">bg-transparent</span><span class="preset-chip" data-class="text-center">text-center</span><span class="preset-chip" data-class="border-0">border-0</span></div>
+                            </div>
+                            <div class="part-panel" hidden data-panel="card-body-el">
+                                <label class="form-label small fw-semibold mb-1">Класи частини <code>div.card-body</code></label>
+                                <div class="small text-body-secondary mb-2">Основна область з внутрішніми відступами. Усередині — заголовок, текст і кнопка.</div>
+                                <input type="text" class="form-control class-input" data-target="card-body-el" data-default="card-body" value="card-body">
+                                <div class="d-flex flex-wrap gap-1 mt-2" data-chips-for="card-body-el"><span class="preset-chip" data-class="p-0">p-0</span><span class="preset-chip" data-class="p-4">p-4</span><span class="preset-chip" data-class="bg-body-tertiary">bg-body-tertiary</span><span class="preset-chip" data-class="text-center">text-center</span></div>
+                            </div>
+                            <div class="part-panel" hidden data-panel="card-title-el">
+                                <label class="form-label small fw-semibold mb-1">Класи частини <code>h5.card-title</code></label>
+                                <div class="small text-body-secondary mb-2">Заголовок усередині тіла.</div>
+                                <input type="text" class="form-control class-input" data-target="card-title-el" data-default="card-title" value="card-title">
+                                <div class="d-flex flex-wrap gap-1 mt-2" data-chips-for="card-title-el"><span class="preset-chip" data-class="fs-4">fs-4</span><span class="preset-chip" data-class="fw-bold">fw-bold</span><span class="preset-chip" data-class="text-primary">text-primary</span><span class="preset-chip" data-class="text-uppercase">text-uppercase</span><span class="preset-chip" data-class="mb-0">mb-0</span></div>
+                            </div>
+                            <div class="part-panel" hidden data-panel="card-text-el">
+                                <label class="form-label small fw-semibold mb-1">Класи частини <code>p.card-text</code></label>
+                                <div class="small text-body-secondary mb-2">Абзац з описом.</div>
+                                <input type="text" class="form-control class-input" data-target="card-text-el" data-default="card-text small" value="card-text small">
+                                <div class="d-flex flex-wrap gap-1 mt-2" data-chips-for="card-text-el"><span class="preset-chip" data-class="small">small</span><span class="preset-chip" data-class="lead">lead</span><span class="preset-chip" data-class="text-body-secondary">text-body-secondary</span><span class="preset-chip" data-class="fst-italic">fst-italic</span><span class="preset-chip" data-class="text-center">text-center</span></div>
+                            </div>
+                            <div class="part-panel" hidden data-panel="card-btn-el">
+                                <label class="form-label small fw-semibold mb-1">Класи частини <code>a.btn</code></label>
+                                <div class="small text-body-secondary mb-2">Кнопка або посилання у тілі картки.</div>
+                                <input type="text" class="form-control class-input" data-target="card-btn-el" data-default="btn btn-primary btn-sm" value="btn btn-primary btn-sm">
+                                <div class="d-flex flex-wrap gap-1 mt-2" data-chips-for="card-btn-el"><span class="preset-chip" data-class="btn-primary">btn-primary</span><span class="preset-chip" data-class="btn-outline-primary">btn-outline-primary</span><span class="preset-chip" data-class="btn-success">btn-success</span><span class="preset-chip" data-class="btn-lg">btn-lg</span><span class="preset-chip" data-class="w-100">w-100</span><span class="preset-chip" data-class="rounded-pill">rounded-pill</span></div>
+                            </div>
+                            <div class="part-panel" hidden data-panel="card-footer-el">
+                                <label class="form-label small fw-semibold mb-1">Класи частини <code>div.card-footer</code></label>
+                                <div class="small text-body-secondary mb-2">Нижній рядок із додатковою інформацією.</div>
+                                <input type="text" class="form-control class-input" data-target="card-footer-el" data-default="card-footer text-body-secondary small" value="card-footer text-body-secondary small">
+                                <div class="d-flex flex-wrap gap-1 mt-2" data-chips-for="card-footer-el"><span class="preset-chip" data-class="bg-transparent">bg-transparent</span><span class="preset-chip" data-class="bg-primary-subtle">bg-primary-subtle</span><span class="preset-chip" data-class="text-center">text-center</span><span class="preset-chip" data-class="text-end">text-end</span><span class="preset-chip" data-class="border-0">border-0</span></div>
+                            </div>
                             </div>
                         </div>
                     </div>
@@ -900,6 +942,113 @@
                     </div>
                 </div>
 
+
+                <!-- 9. ІКОНКИ -->
+                <div class="col-lg-6">
+                    <div class="sandbox-card h-100 d-flex flex-column" data-component="icons">
+                        <div class="sandbox-card-header">
+                            <div class="d-flex align-items-center gap-2">
+                                <span class="badge rounded-pill text-bg-primary">9</span>
+                                <h3 class="h6 fw-bold mb-0">Іконки (Bootstrap Icons)</h3>
+                            </div>
+                            <div class="d-flex gap-1">
+                                <button class="btn btn-sm btn-outline-secondary rounded-pill px-2.5" onclick="resetCard('icons')"><i class="bi bi-arrow-counterclockwise"></i> Скинути</button>
+                                <button class="btn btn-sm btn-outline-primary rounded-pill px-2.5" onclick="copyPreviewHTML('icons-preview')"><i class="bi bi-code-slash"></i> HTML</button>
+                            </div>
+                        </div>
+
+                        <div class="preview-stage block-stage flex-grow-1" id="icons-preview">
+                            <div class="d-flex flex-column align-items-center gap-3 w-100">
+                                <i id="icon-el" class="bi bi-heart-fill fs-1 text-danger"></i>
+                                <div class="d-flex flex-wrap justify-content-center align-items-center gap-2">
+                                    <button type="button" class="btn btn-primary btn-sm"><i class="bi bi-download me-1"></i> Завантажити</button>
+                                    <button type="button" class="btn btn-outline-secondary btn-sm"><i class="bi bi-gear"></i></button>
+                                    <span class="badge text-bg-success"><i class="bi bi-check2-circle me-1"></i>Готово</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="p-3 p-md-4 d-flex flex-column gap-3">
+                            <div class="rounded-3 p-3 small" style="background: var(--shell-bg); border: 1px solid var(--shell-border);">
+                                <div class="fw-semibold mb-2"><i class="bi bi-info-circle me-1"></i>Як користуватись іконками</div>
+                                <ol class="mb-2 ps-3 text-body-secondary d-flex flex-column gap-1">
+                                    <li>Підключіть <code>bootstrap-icons.min.css</code> (готовий рядок — у блоці CDN вище).</li>
+                                    <li>Додайте тег <code>&lt;i&gt;</code> із класами <code>bi bi-назва</code>.</li>
+                                    <li>Розмір задають класом <code>fs-1…fs-6</code>, колір — <code>text-*</code>.</li>
+                                    <li>Усередині кнопки додайте відступ: <code>me-1</code>. Усі назви — на <code>icons.getbootstrap.com</code>.</li>
+                                </ol>
+                                <div class="d-flex gap-2 align-items-stretch">
+                                    <code class="snip flex-grow-1" id="icon-code"></code>
+                                    <button type="button" class="btn btn-sm btn-outline-primary" id="iconCopy"><i class="bi bi-clipboard"></i></button>
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="form-label small fw-semibold mb-1">Класи іконки (&lt;i&gt;):</label>
+                                <input type="text" class="form-control class-input" data-target="icon-el" data-default="bi bi-heart-fill fs-1 text-danger" value="bi bi-heart-fill fs-1 text-danger">
+                                <div class="d-flex flex-wrap gap-1 mt-2" data-chips-for="icon-el"><span class="preset-chip" data-class="fs-1">fs-1</span><span class="preset-chip" data-class="fs-3">fs-3</span><span class="preset-chip" data-class="fs-5">fs-5</span><span class="preset-chip" data-class="text-primary">text-primary</span><span class="preset-chip" data-class="text-danger">text-danger</span><span class="preset-chip" data-class="text-success">text-success</span><span class="preset-chip" data-class="text-warning">text-warning</span><span class="preset-chip" data-class="opacity-50">opacity-50</span></div>
+                            </div>
+
+                            <div>
+                                <div class="small fw-semibold mb-2">Оберіть іконку:</div>
+                                <div class="icon-grid" id="iconGrid"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 10. ГАЛЕРЕЯ (CAROUSEL) -->
+                <div class="col-lg-6">
+                    <div class="sandbox-card h-100 d-flex flex-column" data-component="gallery">
+                        <div class="sandbox-card-header">
+                            <div class="d-flex align-items-center gap-2">
+                                <span class="badge rounded-pill text-bg-primary">10</span>
+                                <h3 class="h6 fw-bold mb-0">Галерея (Carousel)</h3>
+                            </div>
+                            <div class="d-flex gap-1">
+                                <button class="btn btn-sm btn-outline-secondary rounded-pill px-2.5" onclick="resetCard('gallery')"><i class="bi bi-arrow-counterclockwise"></i> Скинути</button>
+                                <button class="btn btn-sm btn-outline-primary rounded-pill px-2.5" onclick="copyPreviewHTML('gallery-preview')"><i class="bi bi-code-slash"></i> HTML</button>
+                            </div>
+                        </div>
+
+                        <div class="preview-stage block-stage flex-grow-1" id="gallery-preview">
+                            <div id="galleryCarousel" class="carousel slide">
+                                <div class="carousel-indicators"></div>
+                                <div class="carousel-inner"></div>
+                                <button class="carousel-control-prev" type="button" data-bs-target="#galleryCarousel" data-bs-slide="prev">
+                                    <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+                                    <span class="visually-hidden">Назад</span>
+                                </button>
+                                <button class="carousel-control-next" type="button" data-bs-target="#galleryCarousel" data-bs-slide="next">
+                                    <span class="carousel-control-next-icon" aria-hidden="true"></span>
+                                    <span class="visually-hidden">Далі</span>
+                                </button>
+                            </div>
+                            <div class="d-flex justify-content-center gap-2 mt-3" id="galleryThumbs"></div>
+                        </div>
+
+                        <div class="p-3 p-md-4 d-flex flex-column gap-3">
+                            <div>
+                                <label class="form-label small fw-semibold mb-1">Класи каруселі (.carousel):</label>
+                                <input type="text" class="form-control class-input" data-target="galleryCarousel" data-default="carousel slide" value="carousel slide">
+                                <div class="d-flex flex-wrap gap-1 mt-2" data-chips-for="galleryCarousel"><span class="preset-chip" data-class="carousel-fade">carousel-fade</span><span class="preset-chip" data-class="carousel-dark">carousel-dark</span><span class="preset-chip" data-class="shadow">shadow</span><span class="preset-chip" data-class="rounded-4">rounded-4</span><span class="preset-chip" data-class="overflow-hidden">overflow-hidden</span><span class="preset-chip" data-class="border">border</span><span class="preset-chip" data-class="border-primary">border-primary</span></div>
+                            </div>
+                            <div>
+                                <div class="small fw-semibold mb-2">Складові галереї:</div>
+                                <div class="d-flex flex-wrap gap-3">
+                                    <div class="form-check form-switch"><input class="form-check-input opt-toggle" type="checkbox" role="switch" id="optAuto" data-action="autoplay" data-default="0"><label class="form-check-label small" for="optAuto">Автопрокрутка</label></div>
+                                    <div class="form-check form-switch"><input class="form-check-input opt-toggle" type="checkbox" role="switch" id="optArrows" data-targets="#galleryCarousel .carousel-control-prev, #galleryCarousel .carousel-control-next" data-default="1" checked><label class="form-check-label small" for="optArrows">Стрілки</label></div>
+                                    <div class="form-check form-switch"><input class="form-check-input opt-toggle" type="checkbox" role="switch" id="optDots" data-targets="#galleryCarousel .carousel-indicators" data-default="1" checked><label class="form-check-label small" for="optDots">Індикатори</label></div>
+                                    <div class="form-check form-switch"><input class="form-check-input opt-toggle" type="checkbox" role="switch" id="optCaps" data-targets="#galleryCarousel .carousel-caption" data-default="1" checked><label class="form-check-label small" for="optCaps">Підписи</label></div>
+                                    <div class="form-check form-switch"><input class="form-check-input opt-toggle" type="checkbox" role="switch" id="optThumbs" data-targets="#galleryThumbs" data-default="1" checked><label class="form-check-label small" for="optThumbs">Мініатюри</label></div>
+                                </div>
+                            </div>
+                            <div class="rounded-3 p-3 small text-body-secondary" style="background: var(--shell-bg); border: 1px solid var(--shell-border);">
+                                <strong class="text-body">Структура:</strong> <code>.carousel</code> → <code>.carousel-inner</code> → <code>.carousel-item</code> (один з них <code>.active</code>) → <code>&lt;img class="d-block w-100"&gt;</code>. Кнопки: <code>data-bs-slide="prev|next"</code>, індикатори: <code>data-bs-slide-to="0"</code>.
+                            </div>
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
     </main>
@@ -1183,7 +1332,11 @@
                         { cls: 'nav-pills', desc: 'Навігація у вигляді кнопок-пігулок (або nav-tabs для вкладок)' },
                         { cls: 'spinner-border', desc: 'Круговий індикатор завантаження (або spinner-grow)' },
                         { cls: 'table-striped', desc: 'Смугаста таблиця (разом із базовим класом table)' },
-                        { cls: 'img-fluid', desc: 'Адаптивне зображення, що не виходить за межі блоку' }
+                        { cls: 'img-fluid', desc: 'Адаптивне зображення, що не виходить за межі блоку' },
+                        { cls: 'card-img-top', desc: 'Зображення зверху картки (card-footer — підвал картки)' },
+                        { cls: 'bi', desc: 'Базовий клас іконки Bootstrap Icons (+ bi-heart, bi-gear ...)' },
+                        { cls: 'carousel', desc: 'Галерея-слайдер (carousel-inner, carousel-item, carousel-caption)' },
+                        { cls: 'carousel-fade', desc: 'Плавна поява слайдів замість зсуву' }
                     ]}
                 ]
             }
@@ -1273,6 +1426,7 @@
                 input.value = input.getAttribute('data-default') || '';
                 applyClassesToTarget(input);
             });
+            card.querySelectorAll('.opt-toggle').forEach(t => { t.checked = t.dataset.default === '1'; applyToggle(t); });
             showToast('Параметри картки скинуто до початкових');
         }
 
@@ -1281,6 +1435,7 @@
                 input.value = input.getAttribute('data-default') || '';
                 applyClassesToTarget(input);
             });
+            document.querySelectorAll('.opt-toggle').forEach(t => { t.checked = t.dataset.default === '1'; applyToggle(t); });
             showToast('Усі компоненти повернуто до стандартного вигляду');
         }
 
@@ -1289,8 +1444,11 @@
             if (!previewEl) return;
             const clone = previewEl.cloneNode(true);
             clone.querySelectorAll('[id]').forEach(el => {
-                if (/^(btn-target|typo-|card-|alert-|progress-|grid-|label-|demo|util-)/.test(el.id)) el.removeAttribute('id');
+                if (/^(btn-target|typo-|card-|alert-|progress-|grid-|label-|demo|util-|icon-)/.test(el.id)) el.removeAttribute('id');
             });
+            clone.querySelectorAll('[hidden]').forEach(el => el.remove());
+            clone.querySelectorAll('[data-part-active]').forEach(el => el.removeAttribute('data-part-active'));
+            clone.querySelectorAll('img[src^="data:"]').forEach(img => img.setAttribute('src', 'image.jpg'));
             copyToClipboard(clone.innerHTML.trim().replace(/^\s+/gm, ''), 'HTML-код елемента скопійовано в буфер!');
         }
 
@@ -1413,8 +1571,121 @@
             });
         }
 
+
+        /* ---- Допоміжне: градієнтні SVG-картинки (без зовнішніх файлів) ---- */
+        function svgImg(a, b) {
+            const svg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 400'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='${a}'/><stop offset='1' stop-color='${b}'/></linearGradient></defs><rect width='800' height='400' fill='url(#g)'/><circle cx='620' cy='90' r='140' fill='white' fill-opacity='.12'/><circle cx='140' cy='340' r='110' fill='white' fill-opacity='.1'/></svg>`;
+            return 'data:image/svg+xml,' + encodeURIComponent(svg);
+        }
+
+        /* ---- Перемикачі «показати / сховати» та автопрокрутка ---- */
+        function applyToggle(t) {
+            if (t.dataset.action === 'autoplay') {
+                const el = document.getElementById('galleryCarousel');
+                if (!el) return;
+                const old = bootstrap.Carousel.getInstance(el);
+                if (old) old.dispose();
+                new bootstrap.Carousel(el, { interval: t.checked ? 2500 : false, ride: t.checked ? 'carousel' : false, pause: false });
+                return;
+            }
+            document.querySelectorAll(t.dataset.targets).forEach(el => { el.hidden = !t.checked; });
+        }
+
+        function initOptionToggles() {
+            document.querySelectorAll('.opt-toggle').forEach(t => t.addEventListener('change', () => applyToggle(t)));
+        }
+
+        /* ---- Картка: схема частин ---- */
+        function initCardAnatomy() {
+            const tree = document.getElementById('cardTree');
+            const preview = document.getElementById('card-preview');
+            if (!tree || !preview) return;
+
+            const img = document.getElementById('card-img-el');
+            const [g1, g2] = img.dataset.gradient.split(',');
+            img.src = svgImg(g1, g2);
+
+            function selectPart(id) {
+                tree.querySelectorAll('.part-btn').forEach(b => b.classList.toggle('active', b.dataset.part === id));
+                preview.querySelectorAll('[data-part-active]').forEach(el => el.removeAttribute('data-part-active'));
+                const el = document.getElementById(id);
+                if (el) el.setAttribute('data-part-active', '');
+                document.querySelectorAll('.part-panel').forEach(p => { p.hidden = p.dataset.panel !== id; });
+            }
+
+            tree.addEventListener('click', e => {
+                const b = e.target.closest('.part-btn');
+                if (b) selectPart(b.dataset.part);
+            });
+            preview.addEventListener('click', e => {
+                const el = e.target.closest('[id^="card-"]:not(#card-preview)');
+                if (el) selectPart(el.id);
+            });
+        }
+
+        /* ---- Іконки ---- */
+        function initIcons() {
+            const input = document.querySelector('.class-input[data-target="icon-el"]');
+            const icon = document.getElementById('icon-el');
+            const code = document.getElementById('icon-code');
+            const grid = document.getElementById('iconGrid');
+            if (!input || !icon || !code || !grid) return;
+
+            const names = ['heart-fill', 'star-fill', 'house', 'search', 'gear', 'person', 'envelope', 'bell', 'cart', 'download', 'trash', 'pencil',
+                'camera', 'chat-dots', 'check-circle-fill', 'x-circle-fill', 'exclamation-triangle-fill', 'lightning-charge-fill', 'github', 'telegram',
+                'instagram', 'rocket-takeoff', 'cloud', 'calendar-event', 'bookmark-fill', 'lock'];
+            grid.innerHTML = names.map(n => `<button type="button" class="icon-pick" data-icon="${n}" title="bi-${n}"><i class="bi bi-${n}"></i></button>`).join('');
+
+            const refresh = () => {
+                code.textContent = `<i class="${icon.className.trim()}"></i>`;
+                grid.querySelectorAll('.icon-pick').forEach(b => b.classList.toggle('active', icon.classList.contains('bi-' + b.dataset.icon)));
+            };
+            new MutationObserver(refresh).observe(icon, { attributes: true, attributeFilter: ['class'] });
+
+            grid.addEventListener('click', e => {
+                const b = e.target.closest('.icon-pick');
+                if (!b) return;
+                const cls = input.value.trim().split(/\s+/).filter(c => c && !/^bi-/.test(c));
+                cls.push('bi-' + b.dataset.icon);
+                input.value = cls.join(' ');
+                applyClassesToTarget(input);
+            });
+            document.getElementById('iconCopy').addEventListener('click', () => copyToClipboard(code.textContent, 'Код іконки скопійовано!'));
+            refresh();
+        }
+
+        /* ---- Галерея (Carousel) ---- */
+        function initGallery() {
+            const car = document.getElementById('galleryCarousel');
+            const thumbs = document.getElementById('galleryThumbs');
+            if (!car || !thumbs) return;
+
+            const SLIDES = [
+                ['#712cf9', '#00c6ff', 'Перший слайд', 'Короткий опис першого зображення'],
+                ['#f43f5e', '#fb923c', 'Другий слайд', 'Підпис працює через .carousel-caption'],
+                ['#10b981', '#0ea5e9', 'Третій слайд', 'Клікніть мініатюру, щоб перейти до слайда']
+            ];
+            car.querySelector('.carousel-inner').innerHTML = SLIDES.map((s, i) => `
+                <div class="carousel-item${i ? '' : ' active'}">
+                    <img src="${svgImg(s[0], s[1])}" class="d-block w-100" alt="${s[2]}" style="height: 240px; object-fit: cover;">
+                    <div class="carousel-caption"><h5>${s[2]}</h5><p class="mb-0 small">${s[3]}</p></div>
+                </div>`).join('');
+            car.querySelector('.carousel-indicators').innerHTML = SLIDES.map((_, i) =>
+                `<button type="button" data-bs-target="#galleryCarousel" data-bs-slide-to="${i}" class="${i ? '' : 'active'}" aria-label="Слайд ${i + 1}"></button>`).join('');
+            thumbs.innerHTML = SLIDES.map((s, i) =>
+                `<button type="button" class="gallery-thumb${i ? '' : ' active'}" data-bs-target="#galleryCarousel" data-bs-slide-to="${i}" aria-label="Слайд ${i + 1}"><img src="${svgImg(s[0], s[1])}" alt=""></button>`).join('');
+
+            car.addEventListener('slid.bs.carousel', e => {
+                thumbs.querySelectorAll('.gallery-thumb').forEach((t, i) => t.classList.toggle('active', i === e.to));
+            });
+        }
+
         document.addEventListener('DOMContentLoaded', () => {
             initSandboxControls();
+            initOptionToggles();
+            initCardAnatomy();
+            initIcons();
+            initGallery();
             initCheatsheetControls();
             initThemeToggle();
             renderCheatsheet();
